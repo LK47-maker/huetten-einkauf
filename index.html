@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hütten-Einkauf</title>
+<meta name="description" content="Gemeinsame Einkaufsliste für den Skiurlaub: Jeder markiert, was er isst, und die Seite berechnet die Mengen.">
+<meta name="theme-color" content="#0f1724">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎿</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>🎿 Hütten-Einkauf</h1>
+<p>Name antippen, Essen markieren, Antworten in die Gruppe schicken.</p>
+<div class="row tabs"><button id="tA">1 · Auswahl</button><button id="tB">2 · Einkaufsliste</button><button id="tC">3 · Planung</button></div>
+
+<section id="A">
+<div class="row" id="who"></div>
+<p style="margin-top:10px">Dein Name:</p><input id="name" maxlength="20" style="width:100%">
+<p style="margin-top:10px">Antippen wechselt: ✅ esse ich → 🤏 nicht so → ❌ gar nicht</p>
+<div id="prefs"></div>
+<h2>Allergien / Wünsche</h2><textarea id="note"></textarea>
+<div class="box"><button id="send" class="on" style="width:100%">Meine Antworten kopieren</button>
+<p id="msg">Danach in die WhatsApp-Gruppe einfügen.</p><textarea id="out" hidden readonly></textarea></div>
+<div class="box"><b>Antworten der anderen einlesen</b><p>Nachrichten aus der Gruppe hier einfügen (auch mehrere auf einmal).</p><textarea id="in"></textarea><button id="imp">Einlesen</button> <span id="imsg" class="sm"></span></div>
+</section>
+
+<section id="B" hidden><p id="sum"></p><div id="list"></div>
+<div class="box"><button id="copy" style="width:100%">Liste als Text kopieren</button><textarea id="out2" hidden readonly></textarea></div></section>
+
+<section id="C" hidden><h2>Wer und wie lange</h2><div id="plan"></div>
+<p>Mengen sind Richtwerte. Wer noch nichts markiert hat, zählt als „isst alles“.</p></section>
+
+<script src="app.js"></script>
+</body>
+</html>
