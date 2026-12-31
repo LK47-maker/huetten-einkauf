@@ -34,11 +34,23 @@ class Stern{constructor(i){this.i=i;this.ok=false;this.w=2000;this.va=0;this.n=0
   neu(){if(!N.an)return;clearTimeout(this.nt);this.nt=setTimeout(()=>this.los(),this.w);this.w=Math.min(20000,this.w*1.5)}
   pub(s){const w=this.ws;if(!this.ok||w.readyState!==1||w.bufferedAmount>100000)return false;for(let nr=0;nr<SPIELER.length;nr++)if(nr!==N.nr)for(const v of this.wo&&this.wo[nr]!==undefined?[this.wo[nr]]:[0,1])w.send(JSON.stringify({type:'CANDIDATE',dst:this.name(nr,v),payload:{k:s}}));return true}
   aus(){clearTimeout(this.nt);clearInterval(this.ping);const w=this.ws;this.ws=null;this.ok=false;try{w&&w.close()}catch(e){}}}
+/* Als Artefakt auf claude.ai sind WebRTC und fremde Server gesperrt. Dort läuft alles über den Raum der Seite („room“):
+   höchstens 4 KB je Sendung und rund 40 in der Sekunde, darum wird gesammelt und Großes zerlegt */
+const imArtefakt=()=>!!(window.claude&&typeof window.claude.use==='function');
+class RaumV{constructor(i){this.i=i;this.ok=false;this.q=[];this.teil=new Map();this.weg=[];this.los()}
+  async los(){let r=null;try{r=await window.claude.use('room')}catch(e){}if(!N.an||this.zu)return;if(!r){this.nix();return}this.r=r;const f=()=>this.nix();
+    try{this.weg.push(r.on('k',m=>{if(!m.sameTab)this.rein(m.data,m.peer)},f),r.onConnection(c=>{this.ok=!!c;zustand();if(c)gruss(true)},f));this.takt=setInterval(()=>this.raus(),75)}catch(e){this.nix()}}
+  nix(){this.ok=false;N.raumAus=true;clearInterval(this.takt);zustand()}
+  rein(d,peer){if(!d||typeof d!=='object')return;if(Array.isArray(d.a))for(const e of d.a.slice(0,60))empfang(JSON.stringify(e),'m'+this.i);else if(Array.isArray(d.t)){const[id,k,n,s]=d.t;if(typeof s!=='string'||!(n>1&&n<200&&k>=0&&k<n))return;const w=peer+':'+id,o=this.teil.get(w)||{n,L:[],c:0};if(o.L[k]===undefined){o.L[k]=s;o.c++}this.teil.set(w,o);if(o.c===o.n){this.teil.delete(w);empfang(o.L.join(''),'m'+this.i)}if(this.teil.size>30)this.teil.delete(this.teil.keys().next().value)}}
+  pub(s){if(!this.ok)return false;if(this.q.length>160)this.q.splice(0,80);this.q.push(s);return true}
+  raus(){if(!this.ok)return;for(let m=0;m<2&&this.q.length;m++){let L=[],n=20;while(this.q.length){const s=this.q[0],g=enc.encode(s).length;if(g>3600){if(L.length)break;this.q.shift();const id=++N.seq,T=[];for(let i=0;i<s.length;i+=1200)T.push(s.slice(i,i+1200));T.forEach((t,k)=>setTimeout(()=>this.schick({t:[id,k,T.length,t]}),k*45));break}if(n+g>3600)break;n+=g+1;L.push(JSON.parse(this.q.shift()))}if(L.length)this.schick({a:L})}}
+  schick(d){const p=this.r&&this.r.emit('k',d);if(p&&p.catch)p.catch(e=>{if(e&&e.code==='not_permitted'){N.raumNein=true;this.nix()}})}
+  aus(){this.zu=true;clearInterval(this.takt);for(const f of this.weg)try{f()}catch(e){}this.weg=[];this.ok=false}}
 let V=[];
 /* ---------- Mitspieler und direkte Leitung ---------- */
 function mit(nr,id){let p=N.leute.get(nr);if(p&&p.id!==id){trenne(p);p=null}if(!p){p={nr,id,seit:performance.now(),zu:performance.now(),ges:new Set(),reihe:[],m:new Set(),pc:null,r:null,u:null,neu:true,ping:0};N.leute.set(nr,p);ruf('da',p);if(N.nr<nr)setTimeout(()=>waehle(p),400)}return p}
 function trenne(p){if(p.pc){try{p.pc.close()}catch(e){}}p.pc=p.r=p.u=null}
-function rtc(p){trenne(p);if(typeof RTCPeerConnection==='undefined')return null;const c=p.pc=new RTCPeerConnection({iceServers:EIS_});c.onicecandidate=e=>{if(e.candidate&&p.pc===c)signal(p,{c:e.candidate.toJSON()})};c.onconnectionstatechange=()=>{if(p.pc!==c)return;if(c.connectionState==='failed'||c.connectionState==='closed'){p.r=p.u=null;if(N.nr<p.nr){clearTimeout(p.wt);p.wt=setTimeout(()=>N.leute.get(p.nr)===p&&!p.r&&waehle(p),12000)}}zustand()};c.ondatachannel=e=>kanal(p,e.channel);p.eis=[];return c}
+function rtc(p){trenne(p);if(imArtefakt()||typeof RTCPeerConnection==='undefined')return null;const c=p.pc=new RTCPeerConnection({iceServers:EIS_});c.onicecandidate=e=>{if(e.candidate&&p.pc===c)signal(p,{c:e.candidate.toJSON()})};c.onconnectionstatechange=()=>{if(p.pc!==c)return;if(c.connectionState==='failed'||c.connectionState==='closed'){p.r=p.u=null;if(N.nr<p.nr){clearTimeout(p.wt);p.wt=setTimeout(()=>N.leute.get(p.nr)===p&&!p.r&&waehle(p),12000)}}zustand()};c.ondatachannel=e=>kanal(p,e.channel);p.eis=[];return c}
 function kanal(p,k){k.onopen=()=>{if(k.label==='u')p.u=k;else p.r=k;zustand()};k.onclose=()=>{if(p.u===k)p.u=null;if(p.r===k)p.r=null;zustand()};k.onmessage=e=>typeof e.data==='string'&&empfang(e.data,'d')}
 async function waehle(p){if(N.nr>=p.nr)return;try{const c=rtc(p);if(!c)return;kanal(p,c.createDataChannel('r'));kanal(p,c.createDataChannel('u',{ordered:false,maxRetransmits:0}));await c.setLocalDescription(await c.createOffer());signal(p,{s:{type:'offer',sdp:c.localDescription.sdp}});clearTimeout(p.wt);p.wt=setTimeout(()=>{if(N.leute.get(p.nr)===p&&!p.r)waehle(p)},16000)}catch(e){}}
 const signal=(p,d)=>sende('sig',[p.nr,p.id,d],{m:1});
@@ -49,7 +61,7 @@ async function aufSignal(p,a){if(a[0]!==N.nr||a[1]!==N.id||!a[2])return;const d=
 function sende(art,daten,o={}){if(!N.an||N.nr<0)return;const s=JSON.stringify([N.nr,N.id,++N.seq,art,...daten]);N.ab+=s.length;let fehlt=null;
   if(!o.m)for(const p of N.leute.values()){if(o.an!==undefined&&p.nr!==o.an)continue;const k=o.u&&s.length<15000?p.u||p.r:p.r;if(k&&k.readyState==='open'&&(!o.u||k.bufferedAmount<64000)){try{k.send(s);continue}catch(e){}}(fehlt||(fehlt=[])).push(p)}else fehlt=[...N.leute.values()];
   if(art==='hi'||o.m&&!fehlt.length){for(const v of V)v.pub(s);return}
-  if(!fehlt)return;if(o.u&&!o.m&&++N.weg%2&&art==='m')return;/* über Vermittler halb so oft */
+  if(!fehlt)return;if(o.u&&!o.m&&art==='m'&&!o.w&&++N.weg%2)return;/* über Vermittler halb so oft */
   let offen=fehlt.slice();for(const v of V){if(!offen.length)break;const da=offen.filter(p=>p.m.has(v.i));if(!da.length)continue;if(v.pub(s))offen=offen.filter(p=>!p.m.has(v.i))}
   if(offen.length&&!o.u)for(const v of V)v.pub(s)}
 function empfang(s,weg){if(s.length>400000)return;let a;try{a=JSON.parse(s)}catch(e){return}if(!Array.isArray(a))return;const[nr,id,n,art]=a;if(!(nr>=0&&nr<SPIELER.length&&Number.isInteger(nr))||typeof id!=='string'||id.length>16||typeof art!=='string')return;if(id===N.id)return;N.auf+=s.length;
@@ -59,10 +71,10 @@ function empfang(s,weg){if(s.length>400000)return;let a;try{a=JSON.parse(s)}catc
   if(art==='sig')return void aufSignal(p,a.slice(4));if(art==='hi'){ruf('hi',p,a.slice(5));return}ruf(art,p,a.slice(4))}
 const ruf=(k,...a)=>{const f=N.hoer[k];if(f)try{f(...a)}catch(e){if(N.log.length<40)N.log.push(k+': '+e.message);console.warn('Netz',k,e)}};
 function gruss(jetzt){if(!N.an)return;sende('hi',[N.start,...(N.info?N.info():[])],{m:1})}
-function zustand(){let d=0;for(const p of N.leute.values())if(p.r)d++;const v=V.filter(v=>v.ok).length,s=!N.an?'aus':!v&&!d?'sucht':N.leute.size?d===N.leute.size?'direkt':'vermittelt':'wartet';if(s!==N.stat){N.stat=s;ruf('stat',s)}}
+function zustand(){let d=0;for(const p of N.leute.values())if(p.r)d++;const v=V.filter(v=>v.ok).length,s=!N.an?'aus':N.raumAus&&!d?'allein':!v&&!d?'sucht':N.leute.size?d===N.leute.size?'direkt':'vermittelt':'wartet';if(s!==N.stat){N.stat=s;ruf('stat',s)}}
 let takt=0;
-N.start_=(nr,raum)=>{N.stop();N.an=true;N.nr=nr;N.raum='kronensplitter/'+raum.replace(/[^a-z0-9-]/gi,'').slice(0,40);N.start=Date.now();V=L.map((u,i)=>u==='peerjs'?new Stern(i):new Verm(u,i));takt=setInterval(()=>{gruss();const n=performance.now();for(const p of[...N.leute.values()])if(n-p.zu>24000){trenne(p);N.leute.delete(p.nr);ruf('fort',p)}zustand()},2500);zustand()};
+N.start_=(nr,raum)=>{N.stop();N.an=true;N.nr=nr;N.raum='kronensplitter/'+raum.replace(/[^a-z0-9-]/gi,'').slice(0,40);N.start=Date.now();N.raumAus=N.raumNein=false;V=imArtefakt()?[new RaumV(0)]:L.map((u,i)=>u==='peerjs'?new Stern(i):new Verm(u,i));takt=setInterval(()=>{gruss();const n=performance.now();for(const p of[...N.leute.values()])if(n-p.zu>24000){trenne(p);N.leute.delete(p.nr);ruf('fort',p)}zustand()},2500);zustand()};
 N.stop=()=>{if(N.an){try{sende('tsch',[],{m:1});for(const p of N.leute.values())if(p.r)p.r.send(JSON.stringify([N.nr,N.id,++N.seq,'tsch']))}catch(e){}}N.an=false;clearInterval(takt);for(const v of V)v.aus();V=[];for(const p of N.leute.values())trenne(p);N.leute.clear();zustand()};
-N.sende=sende;N.gruss=gruss;N.verm=()=>V;N.direkt=()=>[...N.leute.values()].filter(p=>p.r).length;
+N.imArtefakt=imArtefakt;N.sende=sende;N.gruss=gruss;N.verm=()=>V;N.direkt=()=>[...N.leute.values()].filter(p=>p.r).length;
 addEventListener('pagehide',()=>{if(N.an)N.stop()});addEventListener('pageshow',e=>{if(e.persisted&&N.nr>=0&&!N.an)location.reload()});
 return N})();
