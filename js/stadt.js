@@ -267,11 +267,11 @@ let ri2=ri;function turm(){const ri=(a,b)=>ri2(a,b);
   if(h>30){const cx=w>>1,cz=d>>1;for(let y=h;y<h+6;y++)put(b,cx,y,cz,y===h+5?0xff3030:0x777b80)}
 }
 /* Kleinteile */
-const AF=[0xc8281e,0x2c7cf0,0xf1f1ee,0x2a2f35,0xffb300,0x2f9e55,0x8a8f94,0xd9702a];
-function auto_(x,z,ry,sd){const F=drehForm(x,z,ry);if(F)FORM=F;const f=AF[sd%AF.length],b=new Bld(x,z,F?0:ry,undefined,[-2,1,0,3,-4,4]),van=sd%5===0;b.zaun=true;b.box(-2,1,1,1,-4,4,M.EISEN,(X,y,Z)=>Z===-4?0xfff2c0:Z===4?0xd01810:f,1);b.box(-2,1,2,2,van?-4:-2,van?4:3,M.EISEN,(X,y,Z)=>X===-2||X===1||Z===(van?-4:-2)||Z===(van?4:3)?0x2f4a5e:f,2);b.box(-2,1,3,3,van?-4:-1,van?4:2,M.EISEN,f,2);for(const Z of[-3,3])b.box(-2,1,0,0,Z,Z,M.EISEN,0x1a1a1c,1);b.bau({cl:[4,2,3],mix:{1:'w',2:'w'},hpa:.5,gr:1});b.art='auto';b.expl={q:.42,n:1,r:4.2};return b}
+/* die Autos selbst stehen in stadtautos.js */
+const auto_=(...a)=>WAGEN.stell(...a);
 function lampe_(x,z,ry){const F=drehForm(x,z,ry);if(F)FORM=F;const b=new Bld(x,z,F?0:ry,undefined,[-3,3,-1,11,0,0]);b.zaun=true;b.box(0,0,-1,10,0,0,M.EISEN,0x4a4f56,1);b.box(-2,0,11,11,0,0,M.EISEN,0x4a4f56,1);b.set(-3,11,0,M.NEON,0xffe0a0,2);b.set(-2,10,0,M.NEON,0xffe0a0,2);b.bau({cl:[4,6,1],hpa:.3})}
 function baum_(x,z,sd){const h=6+sd%4,b=new Bld(x,z,0,undefined,[-5,4,-2,h+8,-5,4]),g=[0x5f9a3c,0x6fa846,0x4f8a34,0x7ab04c];b.zaun=true;b.box(-1,0,-2,h+1,-1,0,M.HOLZ,0x6b4a2b,1);b.box(-5,4,h-1,h+7,-5,4,M.TUCH,(X,y,Z)=>g[Math.floor(hash(X,y+sd,Z)*4)],2,(X,y,Z)=>Math.hypot(X+.5,(y-h-3)*1.05,Z+.5)<4.7-hash(X>>1,y>>1,Z>>1)*1.2);b.bau({cl:[4,4,4],hpa:.35})}
-function deko(d){d.k==='auto'?auto_(d.x,d.z,d.ry,d.sd):d.k==='lampe'?lampe_(d.x,d.z,d.ry+Math.PI/2):baum_(d.x,d.z,d.sd)}
+function deko(d,p){d.k==='auto'?auto_(d.x,d.z,d.ry,d.sd,p):d.k==='lampe'?lampe_(d.x,d.z,d.ry+Math.PI/2):baum_(d.x,d.z,d.sd)}
 /* Platz in der Mitte: Brunnen, Bänke und der Rufturm */
 function platz(x,z){brunnen(x-6,z-5);for(let q=0;q<4;q++){const w=q/4*TAU+.8;baum_(x+Math.sin(w)*11.5,z+Math.cos(w)*11.5,q*7)}}
 /* Zug auf seinem Gleis am Stadtrand */
@@ -398,7 +398,7 @@ function* hof_(s){const{x,z}=s.o,w=eck(s.i,s.j,72)*TAU,c=Math.cos(w),q=Math.sin(
   for(const[a,b,k]of[[8,14,0],[26,10,1],[-6,22,2]]){const[X,Y]=P(a,b),F=drehForm(X,Y,w+k*.1);if(F)FORM=F;const f=[[0xe2b94e,0xd1a63c],[0x7aa653,0x5f8a3e],[0xe8cf6a,0xc99a3c]][k],g=new Bld(X,Y,F?0:w,undefined,[-15,14,0,2,-13,12]);g.zaun=true;g.box(-15,14,0,2,-13,12,M.TUCH,(q1,y,z1)=>hash(q1,y,z1)<.5?f[0]:f[1],1,(q1,y,z1)=>(z1&1)===0&&y<=1+hash(q1,5,z1)*1.6);g.bau({cl:[6,3,4],hpa:.12});yield}
   for(let k=0;k<6;k++){const[X,Y]=P(-2+k*4.2,2+(k%2)*3),b=new Bld(X,Y,0,undefined,[-2,1,0,2,-2,1]);b.zaun=true;b.box(-2,1,0,2,-2,1,M.TUCH,(q1,y)=>y&1?0xe2b94e:0xd1a63c,1);b.bau({cl:[4,4,4],hpa:.4})}auto_(...P(-10,4),w+.8,8);yield}
 /* ---------- Bahnhof, Stadt ---------- */
-function* bau(s){const{x,z}=s.o;platz(x,z);yield;for(const l of s.lots){lot(l);yield}for(let i=0;i<s.deko.length;i++){deko(s.deko[i]);if(i%4===3)yield}if(eck(s.i,s.j,73)<.6){let b=null,bd=0;for(let q=0;q<14;q++){const w=eck(s.i,s.j,100+q)*TAU,l=s.R+9,X=x+Math.sin(w)*l,Z=z+Math.cos(w)*l,ry=w+Math.PI/2;let m=99;for(const t of[-22,-11,0,11,22])m=Math.min(m,wegeD(s,X+Math.sin(ry)*t,Z+Math.cos(ry)*t));if(m>bd){bd=m;b=[X,Z,ry]}}if(b&&bd>5){zug(...b);yield}}}
+function* bau(s){const{x,z}=s.o;platz(x,z);yield;for(const l of s.lots){lot(l);yield}for(let i=0;i<s.deko.length;i++){const q=s.deko[i];deko(q,q.k==='auto'?Math.min(99,...s.deko.map(o=>o===q?99:Math.hypot(o.x-q.x,o.z-q.z))):0);if(i%4===3)yield}if(eck(s.i,s.j,73)<.6){let b=null,bd=0;for(let q=0;q<14;q++){const w=eck(s.i,s.j,100+q)*TAU,l=s.R+9,X=x+Math.sin(w)*l,Z=z+Math.cos(w)*l,ry=w+Math.PI/2;let m=99;for(const t of[-22,-11,0,11,22])m=Math.min(m,wegeD(s,X+Math.sin(ry)*t,Z+Math.cos(ry)*t));if(m>bd){bd=m;b=[X,Z,ry]}}if(b&&bd>5){zug(...b);yield}}}
 return{bau,anlage,FLUG,auto_,baum_,lampe_,lot,kirche(x,z,ry,sd){rng=srand(sd);NR=sd;OFFEN=[];genChurch(0,0);return fertig(nimm()[0],x,z,ry,{m:M.PUTZ,cl:[4,4,4],dach:(y,f)=>(f>>16&255)>70&&(f&255)<100&&y>9})},scheune(x,z,ry,sd){rng=srand(sd);NR=sd;OFFEN=[];genBarn(0,0);return fertig(nimm()[0],x,z,ry,{m:M.HOLZ,cl:[5,4,5],hpa:.8,dach:y=>y>9})}};
 })();
 /* ---------- Sprit, Munition und Trafos gehen hoch, wenn genug davon abbricht ---------- */
