@@ -1,22 +1,16 @@
-# 🎿 Hütten-Einkauf
+# Kronensplitter
 
-Gemeinsame Einkaufsliste für den Skiurlaub. Jeder markiert, was er isst, und die Seite berechnet die Mengen.
+Offene Voxel-Welt für drei Spieler (Victor, Leonard, Henry), gebaut aus Voxel Heldenhalle, Voxel-Magie Stadt und Crownless.
 
-**Öffnen:** https://lk47-maker.github.io/huetten-einkauf/
+**Spielen:** https://lk47-maker.github.io/huetten-einkauf/
 
-## So geht's
+Jeder öffnet den Link, tippt auf seinen Namen und ist mit den anderen in derselben Welt. Ein eigener Raum geht mit `?raum=name` am Ende der Adresse, dann müssen alle denselben Link nehmen.
 
-1. **Auswahl:** Name eintragen, Essen markieren, „Meine Antworten kopieren“ und in die Gruppe schicken.
-2. Eine Person fügt alle Nachrichten unter „Antworten der anderen einlesen“ ein.
-3. **Einkaufsliste:** Mengen ansehen, abhaken oder als Text kopieren.
-4. **Planung:** Personen, Tage und Anzahl der Essen einstellen.
+## Technik
 
-Alles wird nur im Browser des jeweiligen Geräts gespeichert, es gibt keinen Server.
-
-## Dateien
-
-- `index.html` – Aufbau der Seite
-- `style.css` – Aussehen
-- `app.js` – Lebensmittel, Mengen (Liste `G` ganz oben) und Logik
-
-Kein Build nötig: `index.html` im Browser öffnen.
+- Reines HTML, CSS und JavaScript, kein Bauschritt. Three.js r159 liegt als `three.min.js` dabei (MIT-Lizenz).
+- `js/netz.js`: Verbindung direkt von Gerät zu Gerät (WebRTC), vermittelt über öffentliche MQTT-Server. Klappt die direkte Leitung nicht, läuft alles über die Vermittler. Übertragen werden nur Spieldaten und der gewählte Name.
+- `js/koop.js`: gemeinsame Gegner, Treffer, zerstörte Häuser, Bündnisse.
+- `js/welt-karte.js`: die Weltkarte, ein Zeichen je 400-Meter-Feld.
+- `js/orte.js`: Städte, Anlagen, Ruftürme, Truhen, Geschichte. `js/reise.js`: Reisen, Grüfte, Verstecke, Bosskämpfe. `js/kern.js`: Figuren, Splitter, Spielstand.
+- Der Spielstand liegt im Browser des jeweiligen Geräts.
