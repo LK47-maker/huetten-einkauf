@@ -10,14 +10,16 @@ let hng=0;$('mHeim').onclick=()=>{menu(false);if(laedt||!P1||!P1.alive)return;if
 
 /* ---------- Titel ---------- */
 let bereit=false,titelAn=true;
-const werAlt=(()=>{try{return+localStorage.getItem('kronensplitter-wer')}catch(e){return NaN}})();
+const werAlt=(()=>{try{const w=localStorage.getItem('kronensplitter-wer');return w===null?NaN:+w}catch(e){return NaN}})();
 $('wer').innerHTML=SPIELER.map((s,i)=>{let t='Neu';try{const d=JSON.parse(localStorage.getItem('kronensplitter-1-'+i)||'null');if(d&&d.frei)t=Object.keys(d.frei).length+' Figuren · '+Math.floor(d.bank||0)+' Splitter'}catch(e){}return`<button data-i="${i}" class="${i===werAlt?'an':''}" style="--f:${s.f}"><b>${s.n}</b><span>${t}</span></button>`}).join('');
 for(const b of $('wer').children)b.onclick=()=>los(+b.dataset.i);
 if(RAUM!=='sonnenberg-drei')$('tRaum').textContent='Raum: '+RAUM;
 const fehler=(e,wo)=>{console.error(wo,e);const m=$('ls');if(laedt&&m)m.textContent='Das hat nicht geklappt: '+(e&&e.message||e)+'. Lade die Seite neu.'};
 async function vorbereiten(){if(bereit)return;const ls=$('ls'),lb=$('lb'),st=[['Steine werden gebrochen',()=>{bakeTextures();initPost();initChunkMat();mkInit();gelaendeInit();fernInit()}],['Rüstungen werden geschmiedet',()=>{baueClips()}],['Truppen treten an',()=>{initHaufen(300)}],['Werkzeug wird verteilt',()=>{initPfeile();initLeitern();initFahnen();initBanner();tribokGeo();rammeGeo();initParticles();initRocks();initBeams();initSteine();initEis();initShells();initLaser()}]];
   for(let i=0;i<st.length;i++){ls.textContent=st[i][0];lb.style.transform=`scaleX(${i/st.length})`;await atme();st[i][1]()}zauberHaken();bereit=true}
-let losT=false;async function los(nr){if(losT)return;losT=true;SND.init();SND.horn(0);try{localStorage.setItem('kronensplitter-wer',nr)}catch(e){}NETZ.nr=nr;ladeStand(nr);titelAn=false;$('titel').classList.remove('on');laedt=true;$('load').classList.remove('off');$('lTit').textContent=SPIELER[nr].n;document.documentElement.style.setProperty('--ich',{0:'#e0553a',1:'#d8a51a',2:'#2fae66'}[nr]);
+const ladeF=()=>{let g=null;try{const c=document.createElement('canvas');g=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}return!g?'Dieser Browser zeigt keine 3D-Grafik (WebGL fehlt). Öffne den Link in Chrome oder Safari.':window.FEHL&&FEHL.length?'Beim Laden ging etwas schief. Lade die Seite neu. ('+FEHL[0].slice(0,140)+')':''};
+{const t=ladeF();if(t)$('tFuss').textContent=t}
+let losT=false;async function los(nr){if(losT)return;const lf=ladeF();if(lf){$('tFuss').textContent=lf;return}losT=true;SND.init();SND.horn(0);try{localStorage.setItem('kronensplitter-wer',nr)}catch(e){}NETZ.nr=nr;ladeStand(nr);titelAn=false;$('titel').classList.remove('on');laedt=true;$('load').classList.remove('off');$('lTit').textContent=SPIELER[nr].n;document.documentElement.style.setProperty('--ich',{0:'#e0553a',1:'#d8a51a',2:'#2fae66'}[nr]);
   try{await vorbereiten();for(const G of[40,100])if(GR.length<2)grassLayer(G,G<50?5600:5200,G<50?1:1.8);setMood('ow');fxLight();setQ();S.team=GM;const p=D.ow.pos,neu=D.neu;D.neu=0;NETZ.start_(nr,RAUM);
     if(p&&p.length>3&&kartT(p[0],p[1])!=='.')await weltHin(p[0],p[1],p[2],p[3],{titel:'Willkommen zurück, '+SPIELER[nr].n,ro:true});else await weltHin(HEIM[0],HEIM[1],0,-22,{titel:SPIELER[nr].n+' zieht los',ro:0});
     if(inp.pad)wach(true);later(1,()=>{if(neu){gross_({t:'Kronensplitter',s:STORY[0].s});later(4.5,()=>hint(inp.pad?'Öffne mit Quadrat deine Figuren. Kurz drücken auf Create zeigt die Karte, halten die Belegung.':'Links laufen, rechts wischen zum Umsehen. Oben rechts sind Karte und Figuren.',7))}else auftragTakt()});if(D.ow.nochRaus)delete D.ow.nochRaus}
