@@ -61,7 +61,7 @@ class Mann{
     const s=b.v.length();if(s>42)b.v.multiplyScalar(42/s);b.c.addScaledVector(b.v,dt);b.c.x=clamp(b.c.x,-LIM,LIM);b.c.z=clamp(b.c.z,-LIM,LIM);const w=b.w.length();if(w>.01){Q4.setFromAxisAngle(T1.copy(b.w).multiplyScalar(1/w),w*dt);b.q.premultiply(Q4).normalize()}
     if(!(b.held&&b.frei)&&chunkAt(b.c.x,b.c.y,b.c.z,.2)>=0){b.c.addScaledVector(b.v,-dt);if(s>11&&this.alive)mit(b.ct||CT0,()=>schaden(this,(s-8)*4));b.v.x*=-.25;b.v.z*=-.25}
     p.set(b.c.x,b.c.y-.95,b.c.z);const f=floorAt(p.x,p.z,p.y+.9);if(p.y<=f&&b.v.y<=0){const v=-b.v.y;p.y=f;b.c.y=f+.95;if(v>7){if(this.alive)mit(b.ct||CT0,()=>schaden(this,(v-6)*7));if(this.lod<2)puff(p.x,p.y+.2,p.z,'dust',.9)}b.v.y=v>4?v*.2:0;b.v.x*=Math.exp(-dt*7);b.v.z*=Math.exp(-dt*7);
-      if(!b.held&&Math.hypot(b.v.x,b.v.z)<1.6&&v<4){this.b=null;this.q=null;b.on=false;this.wehr=null;this.klet=null;this.lo='tot1';this.up='tot_o1';this.lt=this.ut=this.alive?.98:1;this.pl=cf('tot1',.98);this.liegt=this.alive?.9:0;this.bl=0;this.vx=this.vz=0;if(this.A.ross&&this.alive){/* das Pferd fängt sich */this.liegt=.15;this.up=this.A.st+'_steh';this.sp0=0;if(this.gk){this.gk.land=1;this.gk.h0=null}}if(!this.alive)this.tot=Math.max(this.tot,1)}}}
+      if(!b.held&&Math.hypot(b.v.x,b.v.z)<1.6&&v<4){this.b=null;this.q=null;b.on=false;this.wehr=null;this.klet=null;this.lo='tot1';this.up='tot_o1';this.lt=this.ut=this.alive?.98:1;this.pl=cf('tot1',.98);this.liegt=this.alive?this===P1?.5:.9:0;this.bl=0;this.vx=this.vz=0;if(this.A.ross&&this.alive){/* das Pferd fängt sich */this.liegt=.15;this.up=this.A.st+'_steh';this.sp0=0;if(this.gk){this.gk.land=1;this.gk.h0=null}}if(!this.alive)this.tot=Math.max(this.tot,1)}}}
 }
 Object.defineProperty(Mann.prototype,'yaw',{get(){return this.h}});
 function neuM(typ,team,x,z,h,lv){const u=new Mann(typ,team,x,z,h,lv);units.push(u);return u}
@@ -72,7 +72,7 @@ function klirr(p,k){const d=cam.position.distanceToSquared(p);if(d>3600)return;c
 /* Schwierigkeit [Leicht, Mittel, Hart]: SG_ICH = was du einsteckst, SG_AUS = was dein Held austeilt,
    SG_SCHWUNG = was beim zweiten, dritten, vierten Gegner eines Hiebs noch ankommt, SG_STUFE = wie stark Gegner mit deinem Level mitwachsen,
    SG_HALT = wie oft dein Treffer ihren Angriff abbricht, SG_WURF = wie viele der dritte Schlag umwirft */
-const SG_ICH=[.4,.62,1.15],SG_AUS=[1.15,.85,.6],SG_SCHWUNG=[[1],[1,.75,.55,.4],[1,.6,.4,.3]],SG_STUFE=[0,.12,.25],SG_HALT=[1,.7,.35],SG_WURF=[99,3,1];
+const SG_ICH=[.52,.85,1.5],SG_AUS=[1.15,.85,.6],SG_SCHWUNG=[[1],[1,.75,.55,.4],[1,.6,.4,.3]],SG_STUFE=[0,.12,.25],SG_HALT=[1,.7,.35],SG_WURF=[99,3,1];
 function schaden(o,n){if(!o.alive||n<=0||o.schutz>0)return;const by=CT.by;if(o.team===0&&KU.an&&gesperrt(o.p.x,o.p.y+1,o.p.z))return;if(CT.roh){}else if(CT.roh2)n*=1;else if(o===P1||o===ICH)n*=SG_ICH[S.lvl];else if(by===P1&&!himmel&&o.art==='mann')n*=by.fz?1.15:SG_AUS[S.lvl];else if(o.art==='mann'&&!CT.gott)n*=.52;else if(o.art!=='mann')n*=.8;if(!CT.roh){if(o.frz>0&&o.art==='mann')n*=1.4;if(o.shield>0)n*=.2;if(o.A)n*=CT.stich?1:Math.min(1,o.A.pa+.25)}o.hp-=n;o.fl=Math.min(1,.35+n*.012);
   if(o===P1){POST.dmg=Math.min(.85,POST.dmg+n*(o.fz?.003:.011));rumble(.3+Math.min(.6,n*.02),.5,140);if(by&&by!==P1)vonWo(by.p)}
   if(by===P1&&o!==P1){mark(o.hp<=0);SND.treff(o.hp<=0)}if(o.art==='mann'&&!o.tg&&by&&by.alive&&by.team!==o.team&&o.p.distanceToSquared(by.p)<200)o.tg=by;if(o.hp<=0)faellt(o,by);else if(CT.wf&&o!==by)verzaubert(o)}

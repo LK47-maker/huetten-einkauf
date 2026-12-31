@@ -12,7 +12,7 @@ function maleWelt(n){const m=WN*SG/n,c=document.createElement('canvas');c.width=
       if(w>.35){const d=hsh(i>>1,j>>1,5)<.45?.66:.76;r*=d*.94;g*=d;b*=d*.92}if(h>24){const t=clamp((h-24)/22,0,.65);r=lerp(r,236,t);g=lerp(g,236,t);b=lerp(b,240,t)}r*=e;g*=e;b*=e;
       if(k<34&&h<2.6){const t=.75;r=lerp(r,232,t);g=lerp(g,212,t);b=lerp(b,150,t)}
       if(wegeD(s,X,Z)<m*.62+1.5){r=214;g=180;b=122}
-      if(s.ring){const d=ringD(s.ring.R,X,Z);if(Math.abs(d)<7){r=92;g=86;b=100}else if(d<0){r=206;g=196;b=172}}else for(const q of s.d||[])if(Math.hypot(X-q.x,Z-q.z)<m*.8){r=200;g=92;b=62}if(s.typ==='S'&&Math.hypot(X-s.o.x,Z-s.o.z)<s.R+20){maskeBei2(s,X,Z);if(ASPH>.2){r=88;g=90;b=98}for(const l of s.lots)if(Math.max(Math.abs(X-l.x),Math.abs(Z-l.z))<Math.max(l.w,l.d)*.45){const c=l.art==='turm'?[150,166,182]:l.art==='baum'?[86,132,70]:[206,120,88];r=c[0];g=c[1];b=c[2]}}}
+      if(s.ring){const d=ringD(s.ring.R,X,Z);if(Math.abs(d)<7){r=92;g=86;b=100}else if(d<0){r=206;g=196;b=172}}else for(const q of s.d||[])if(Math.hypot(X-q.x,Z-q.z)<m*.8){r=200;g=92;b=62}if(s.typ==='S'&&Math.hypot(X-s.o.x,Z-s.o.z)<s.R+20){maskeBei2(s,X,Z);if(ASPH===3||ASPH===4){r=182;g=178;b=170}else if(ASPH>.2){r=78;g=80;b=88}for(const l of s.lots)if(Math.max(Math.abs(X-l.x),Math.abs(Z-l.z))<Math.max(l.w,l.d)*.45){const c=l.art==='turm'?[150,166,182]:l.art==='baum'?[86,132,70]:[206,120,88];r=c[0];g=c[1];b=c[2]}}}
     I.data.set([r,g,b,255],((n-1-j)*n+n-1-i)*4)}
   x.putImageData(I,0,0);return c}
 const weltP=new Image();weltP.src='karte.webp';let weltC=null,weltF=false;weltP.onerror=()=>{weltF=true};

@@ -256,6 +256,9 @@ body.vor #hud{display:none}
 #load h1{font-size:clamp(38px,12vw,104px)}
 #leute a,.kl a,#tFuss a{color:var(--gelb);text-decoration:underline;overflow-wrap:anywhere;pointer-events:auto}
 
+#xpw{height:5px;margin-top:4px;border-radius:3px;background:#1b203899;overflow:hidden}#xpb{height:100%;background:#ffd23a;transform-origin:left;transition:transform .25s}#xpw.max #xpb{background:#ff9a3c}body:not([data-ph=kampf]) #xpw{display:none}
+.lvz{margin:6px 0 8px}.lvz b{font-size:14px}.lvz i{display:block;height:6px;border-radius:3px;background:#0004;overflow:hidden;margin-top:4px;max-width:260px}.lvz s{display:block;height:100%;background:#ffd23a}#blatt em.lv{background:#2b335c;color:#ffe08a}
+
 </style>
 </head>
 <body class="vor" data-ph="laden">
@@ -296,62 +299,65 @@ body.vor #hud{display:none}
   <label class="pr">Umsehen seitlich<b id="rsx"></b><input type="range" id="isx" min="30" max="250" step="10"></label><label class="pr">Umsehen hoch und runter<b id="rsy"></b><input type="range" id="isy" min="30" max="250" step="10"></label><label class="pr">Totzone der Sticks<b id="rdz"></b><input type="range" id="idz" min="5" max="40" step="1"></label><label class="pr">Vibration<b id="rvs"></b><input type="range" id="ivs" min="0" max="100" step="10"></label>
   <h3>Hoch und runter</h3><div class="sg" id="pin"></div><h3>Zielhilfe</h3><div class="sg" id="pas"></div><h3>Anzeige im Spiel</h3><div class="sg" id="phu"></div><div class="br"><button id="pFull">Vollbild</button><button id="pRes">Alles zurücksetzen</button></div></div></div>
 <div id="load"><h1>Kronensplitter</h1><span id="lTit"></span><div class="bal"><p id="lb"></p></div><span id="ls">Wird geladen</span></div>
-<script src="three.min.js?v=23c8997a"></script>
-<script src="js/grund.js?v=23c8997a"></script>
-<script src="js/wuerfel.js?v=23c8997a"></script>
-<script src="js/land.js?v=23c8997a"></script>
-<script src="js/welt-karte.js?v=23c8997a"></script>
-<script src="js/weltplan.js?v=23c8997a"></script>
-<script src="js/burgform.js?v=23c8997a"></script>
-<script src="js/bau.js?v=23c8997a"></script>
-<script src="js/effekte.js?v=23c8997a"></script>
-<script src="js/panzer.js?v=23c8997a"></script>
-<script src="js/modell.js?v=23c8997a"></script>
-<script src="js/pferd.js?v=23c8997a"></script>
-<script src="js/heer.js?v=23c8997a"></script>
-<script src="js/helden.js?v=23c8997a"></script>
-<script src="js/magie.js?v=23c8997a"></script>
-<script src="js/figuren.js?v=23c8997a"></script>
-<script src="js/waffen.js?v=23c8997a"></script>
-<script src="js/reiten.js?v=23c8997a"></script>
-<script src="js/wirkung.js?v=23c8997a"></script>
-<script src="js/daten.js?v=23c8997a"></script>
-<script src="js/gebaeude.js?v=23c8997a"></script>
-<script src="js/zukunft-bau.js?v=23c8997a"></script>
-<script src="js/stadt.js?v=23c8997a"></script>
-<script src="js/welt.js?v=23c8997a"></script>
-<script src="js/feldzug.js?v=23c8997a"></script>
-<script src="js/gott.js?v=23c8997a"></script>
-<script src="js/spiel.js?v=23c8997a"></script>
-<script src="js/pad.js?v=23c8997a"></script>
-<script src="js/zukunft-heer.js?v=23c8997a"></script>
-<script src="js/superhelden.js?v=23c8997a"></script>
-<script src="js/kraefte.js?v=23c8997a"></script>
-<script src="js/prisma.js?v=23c8997a"></script>
-<script src="js/zeitlupe.js?v=23c8997a"></script>
-<script src="js/volk.js?v=23c8997a"></script>
-<script src="js/helden2.js?v=23c8997a"></script>
-<script src="js/zauberwesen.js?v=23c8997a"></script>
-<script src="js/maschinen.js?v=23c8997a"></script>
-<script src="js/monster-kern.js?v=23c8997a"></script>
-<script src="js/monster.js?v=23c8997a"></script>
-<script src="js/erzmagier.js?v=23c8997a"></script>
-<script src="js/vorher.js?v=23c8997a"></script>
-<script src="js/netz.js?v=23c8997a"></script>
-<script src="js/offenewelt.js?v=23c8997a"></script>
-<script src="js/kern.js?v=23c8997a"></script>
-<script src="js/mana.js?v=23c8997a"></script>
-<script src="js/sandor.js?v=23c8997a"></script>
-<script src="js/nachladen.js?v=23c8997a"></script>
-<script src="js/verstecke.js?v=23c8997a"></script>
-<script src="js/verstecke2.js?v=23c8997a"></script>
-<script src="js/duell.js?v=23c8997a"></script>
-<script src="js/boss.js?v=23c8997a"></script>
-<script src="js/boss-orte.js?v=23c8997a"></script>
-<script src="js/koop.js?v=23c8997a"></script>
-<script src="js/karte.js?v=23c8997a"></script>
-<script src="js/orte.js?v=23c8997a"></script>
-<script src="js/reise.js?v=23c8997a"></script>
-<script src="js/start.js?v=23c8997a"></script>
+<script src="three.min.js?v=fa479dd2"></script>
+<script src="js/grund.js?v=fa479dd2"></script>
+<script src="js/wuerfel.js?v=fa479dd2"></script>
+<script src="js/land.js?v=fa479dd2"></script>
+<script src="js/welt-karte.js?v=fa479dd2"></script>
+<script src="js/weltplan.js?v=fa479dd2"></script>
+<script src="js/strassen.js?v=fa479dd2"></script>
+<script src="js/burgform.js?v=fa479dd2"></script>
+<script src="js/bau.js?v=fa479dd2"></script>
+<script src="js/effekte.js?v=fa479dd2"></script>
+<script src="js/panzer.js?v=fa479dd2"></script>
+<script src="js/modell.js?v=fa479dd2"></script>
+<script src="js/pferd.js?v=fa479dd2"></script>
+<script src="js/heer.js?v=fa479dd2"></script>
+<script src="js/helden.js?v=fa479dd2"></script>
+<script src="js/magie.js?v=fa479dd2"></script>
+<script src="js/figuren.js?v=fa479dd2"></script>
+<script src="js/waffen.js?v=fa479dd2"></script>
+<script src="js/reiten.js?v=fa479dd2"></script>
+<script src="js/wirkung.js?v=fa479dd2"></script>
+<script src="js/daten.js?v=fa479dd2"></script>
+<script src="js/gebaeude.js?v=fa479dd2"></script>
+<script src="js/zukunft-bau.js?v=fa479dd2"></script>
+<script src="js/stadt.js?v=fa479dd2"></script>
+<script src="js/welt.js?v=fa479dd2"></script>
+<script src="js/feldzug.js?v=fa479dd2"></script>
+<script src="js/gott.js?v=fa479dd2"></script>
+<script src="js/spiel.js?v=fa479dd2"></script>
+<script src="js/pad.js?v=fa479dd2"></script>
+<script src="js/zukunft-heer.js?v=fa479dd2"></script>
+<script src="js/superhelden.js?v=fa479dd2"></script>
+<script src="js/kraefte.js?v=fa479dd2"></script>
+<script src="js/prisma.js?v=fa479dd2"></script>
+<script src="js/zeitlupe.js?v=fa479dd2"></script>
+<script src="js/volk.js?v=fa479dd2"></script>
+<script src="js/helden2.js?v=fa479dd2"></script>
+<script src="js/zauberwesen.js?v=fa479dd2"></script>
+<script src="js/maschinen.js?v=fa479dd2"></script>
+<script src="js/monster-kern.js?v=fa479dd2"></script>
+<script src="js/monster.js?v=fa479dd2"></script>
+<script src="js/erzmagier.js?v=fa479dd2"></script>
+<script src="js/vorher.js?v=fa479dd2"></script>
+<script src="js/netz.js?v=fa479dd2"></script>
+<script src="js/offenewelt.js?v=fa479dd2"></script>
+<script src="js/flott.js?v=fa479dd2"></script>
+<script src="js/kern.js?v=fa479dd2"></script>
+<script src="js/mana.js?v=fa479dd2"></script>
+<script src="js/sandor.js?v=fa479dd2"></script>
+<script src="js/nachladen.js?v=fa479dd2"></script>
+<script src="js/verstecke.js?v=fa479dd2"></script>
+<script src="js/verstecke2.js?v=fa479dd2"></script>
+<script src="js/duell.js?v=fa479dd2"></script>
+<script src="js/boss.js?v=fa479dd2"></script>
+<script src="js/boss-orte.js?v=fa479dd2"></script>
+<script src="js/koop.js?v=fa479dd2"></script>
+<script src="js/karte.js?v=fa479dd2"></script>
+<script src="js/orte.js?v=fa479dd2"></script>
+<script src="js/reise.js?v=fa479dd2"></script>
+<script src="js/stufen.js?v=fa479dd2"></script>
+<script src="js/start.js?v=fa479dd2"></script>
 </body>
 </html>

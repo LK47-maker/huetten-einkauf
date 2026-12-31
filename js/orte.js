@@ -4,10 +4,11 @@ const geraeumt=s=>!!(D.ow.leer[s.k]&&Date.now()-D.ow.leer[s.k]<24e5),FREISTADT='
 /* Gegner nach Gegend; in Städten und Anlagen stehen Besatzer mit Gewehren und Panzern */
 feindArt=s=>({wiese:{n:'Räuber',L:[['schwert',.45],['spiess',.2],['bogen',.3],['ritter',.05]]},moor:{n:'Goblins',L:[['goblin',.7],['ork',.12],['bogen',.18]]},kueste:{n:'Piraten',L:[['schwert',.5],['bogen',.3],['ritter',.2]]},rot:{n:'Orks',L:[['ork',.5],['goblin',.35],['reiter',.15]]},asche:{n:'Untote',L:[['skelett',.6],['skelettb',.25],['ritter',.15]]},schnee:{n:'Frostwölfe',L:[['grauwolf',.6],['ork',.4]]},herbst:{n:'Schwarze Ritter',L:[['ritter',.45],['reiter',.15],['bogen',.4]]},oed:{n:'Kriegsmaschinen',L:[['robo',.65],['soldat',.2],['klinge',.15]]}}[s.bio]||{n:'Räuber',L:[['schwert',1]]});
 const besatzer=s=>s.st<2.5?{n:'Räuber',L:[['schwert',.4],['bogen',.25],['spiess',.2],['gewehr',.15]]}:s.st<9?{n:'Besatzer',L:[['gewehr',.55],['pzf',.12],['scharf',.13],['ritter',.2]]}:{n:'Legion',L:[['robo',.45],['soldat',.25],['klinge',.15],['schwer',.08],['sniper',.07]]};
-lvSt=st=>clamp(Math.round(1+st/3.4+(S.lvl-1)*.6),1,8);
+lvSt=st=>clamp(Math.round(1.7+st/3+(S.lvl-1)*.8),1,8);
+let HART=[1.4,2.2,2.8],HART_D=[1.5,2.6,3.6];         // Gegner halten mehr aus und schlagen härter zu [Leicht, Mittel, Hart]
 goldSt=st=>({n:Math.round(10+st*2.4)});
 const fund=(b,t)=>{if(b&&b.n)nimmB(b.n);if(t)toast(t,1.6)};
-const kopfzahl=()=>1+orts().filter(v=>freund(v.nr)).length*.45;      // zu mehreren kommen mehr Gegner
+const kopfzahl=()=>1.2+orts().filter(v=>freund(v.nr)).length*.45;      // zu mehreren kommen mehr Gegner
 
 /* ---------- Truhen, Schreine, Ruftürme ---------- */
 let TRG=null;function truhenG(){if(TRG)return TRG;const mk=a=>{const p=new VoxPart(901);p.box(-5,5,0,4,-3,3,(x,y,z)=>Math.abs(x)===5||y===0||Math.abs(x)===2?'eisen':hsh(x,y,z)<.4?'woodD':'wood');if(a){p.box(-4,4,4,4,-2,2,(x,y,z)=>hsh(x,y,z)<.3?0x1ffe27a:0xf4c21f);p.box(-5,5,5,9,-5,-4,(x,y)=>Math.abs(x)===5||Math.abs(x)===2?'eisen':'wood')}else{p.box(-5,5,5,7,-3,3,(x,y,z)=>Math.abs(x)===5||Math.abs(x)===2?'eisen':'wood',(x,y,z)=>!(y===7&&Math.abs(z)===3));p.box(-1,1,3,5,4,4,'yelM')}return voxGeo([{p,o:[0,.5,0]}],.12,lackFarbe({}))};const m=voxMat({r:.8});ENVM.push({m,k:1});
@@ -39,7 +40,7 @@ function aufgabe(s,T,bonus){let n=T.length;const f=raeumen(s,bonus);for(const o 
 /* Der bisherige Herr ist weg: Seine Gegner gehören jetzt mir, wer sie erledigt, befreit den Ort trotzdem */
 function uebernahme(L){const s=OW.gruft?OW.gruft.vk?null:OW.gruft.s:OW.da;if(!s||geraeumt(s)||'OKDHV.'.includes(s.typ))return;const g={n:'',L:[],U:L,wach:true,tot:false,L_:L.length,sicht:99,x:0,z:0,lv:1,sp:2,sieg:raeumen(s,45)};for(const u of L)u.g=g;TRUPPS.push(g)}
 /* Boss im Freien */
-function wildBoss(s,k,name,o={}){const g=trupp({n:name,L:[k],x:s.o.x,z:s.o.z+(o.dz||4),h:Math.PI,lv:clamp(2+(s.st/3|0),2,8),zaeh:(o.z||5)*(1+s.st*.05)*(1+orts().length*.45),name,sicht:o.sicht||40,ruf:name+'!',sieg:()=>{D.ow.leer[s.k]=Date.now()}}),u=g.U[0];u.gross_=1;u.beute=k;u.wert=Math.round(150+s.st*14);const f=o.f||1.45;u.D={...u.D,sz:u.D.sz*f};u.m.scale.setScalar(u.sz);u.cy=u.D.h*.6*u.sz;u.ct.k*=.8;freeUp(u);return g}
+function wildBoss(s,k,name,o={}){const g=trupp({n:name,L:[k],x:s.o.x,z:s.o.z+(o.dz||4),h:Math.PI,lv:clamp(2+(s.st/3|0),2,8),zaeh:(o.z||5)*(1+s.st*.05)*(1+orts().length*.45),name,sicht:o.sicht||40,ruf:name+'!',sieg:()=>{D.ow.leer[s.k]=Date.now()}}),u=g.U[0];u.gross_=1;u.beute=k;u.wert=Math.round(100+s.st*9);const f=o.f||1.45;u.D={...u.D,sz:u.D.sz*f};u.m.scale.setScalar(u.sz);u.cy=u.D.h*.6*u.sz;u.ct.k*=.8;freeUp(u);return g}
 
 /* ---------- Neue Orte bauen ---------- */
 Object.assign(ORTBAU,{
@@ -81,7 +82,8 @@ const LEUTE={
   V(s){if(D.ow.entd[s.k]!==1){D.ow.entd[s.k]=1;gross_({t:'Geheimes Versteck!',s:VERSTECK[s.held].n})}portal(s.o.x,s.o.z-2.2,(D.boss[s.held]?'Nochmal: ':'')+VERSTECK[s.held].n,()=>versteckRein(s),{fx:2})}};
 function wellen(s,n){const a=n<3?feindArt(s):besatzer(s),L=mischListe(a.L,Math.round(clamp((5+n*3+s.st*.6)*kopfzahl(),6,24)));toast('Welle '+n+' von 3',2);SND.horn(1);const g=trupp({n:a.n,L,x:s.o.x,z:s.o.z+6,rund:11,lv:lvSt(s.st)+(n>2?1:0),sicht:99,sieg:()=>{if(n<3)later(3,()=>OW.da===s&&wellen(s,n+1));else{OW.welle=0;raeumen(s,70)()}}});wecke(g)}
 /* Trupp kann auch ein Panzer sein */
-{const a=trupp;trupp=function(o){if(!o.panzer)return a(o);const g=a({...o,L:[]}),u=neuP(o.panzer,FT(),o.x,o.z,R(0,6));u.bx=o.x;u.bot={d:1,wx:o.x,wz:o.z};u.schlaf=1;u.g=g;u.platz={x:o.x,z:o.z,h:0};u.wert=30;g.U.push(u);return g}}
+{const a=trupp;trupp=function(o){if(!o.panzer)return a(o);const g=a({...o,L:[]}),u=neuP(o.panzer,FT(),o.x,o.z,R(0,6));u.bx=o.x;u.bot={d:1,wx:o.x,wz:o.z};u.schlaf=1;u.g=g;u.platz={x:o.x,z:o.z,h:0};u.wert=14;u.hp=u.max*=HART[S.lvl];g.U.push(u);return g}}
+{const a=trupp;trupp=function(o){const g=a(o);if(!o.panzer)for(const u of g.U){u.hp=u.max=Math.round(u.max*HART[S.lvl]);if(u.art==='mann')u.A={...u.A,dmg:u.A.dmg*HART_D[S.lvl]};else if(u.ct)u.ct.k=(u.ct.k||1)*HART_D[S.lvl]}return g}}
 /* Kleinkram: Truhen und Streuner in jeder Gegend */
 function freiOrt(s,r,m=0){for(let q=0;q<30;q++){const x=(r()-.5)*340,z=(r()-.5)*340;if(groundH(x,z)<1||wegeD(s,x,z)<14+m||s.ring&&ringD(s.ring.R,x,z)<36||s.flach.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+18)||s.hub.some(p=>Math.hypot(x-p.x,z-p.z)<p.r))continue;return[x,z]}return null}
 function kleinkram(s,r){if(s.typ==='.'||s.typ==='H')return;const h=KO.herr;for(let i=0;i<3;i++){const p=freiOrt(s,r);if(p)truhe(p[0],p[1],s.k+'t'+i,s.st)}if(r()<.6){const p=freiOrt(s,r);if(p)schrein(...p)}
