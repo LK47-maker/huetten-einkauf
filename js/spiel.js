@@ -16,7 +16,7 @@ const rD=new V3(),rO=new V3();
 function march(o,d,t0,L,T,hilfe){T.o=null;T.b=T.s=false;let bt=1e9,by=0;for(const q of units){if(!q.foe||q===P1||(q.b&&q.b.held||q.mg&&q.mg.held||q.kb&&q.kb.held))continue;const c=cen(q,T1);T2.subVectors(c,o);const a=T2.dot(d);if(a<t0||a>L)continue;const y=o.y+d.y*a,m=Math.hypot(o.x+d.x*a-c.x,o.z+d.z*a-c.z),h=q.D.h*q.sz,u=q.p.y,r=q.D.r*q.sz+.12+a*hilfe;if(m<r&&y>u-.3-a*hilfe&&y<u+h+.25+a*hilfe&&a+m*2<bt){T.o=q;bt=a+m*2;T.oa=a;by=clamp(y,u+.35,u+h*.96)}}
   let t=t0;for(;t<L;t+=t<50?.45:.9){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(T.o&&t>T.oa-1){cen(T.o,T.p).y=by;return T}if(y<82&&chunkAt(x,y,z)>=0){T.b=true;break}if(y<surfH(x,z)||y<EISB.hoehe(x,z))break}T.p.set(o.x+d.x*t,o.y+d.y*t,o.z+d.z*t);if(t>=L)T.s=true;T.o=null;return T}
 function zielen(L=230){const u=P1;CT=u.ct;cam.getWorldDirection(rD);rO.copy(cam.position);const v=ich(),c=cen(v,T3),t0=Math.max(2,T2.subVectors(c,rO).dot(rD)+.7+v.D.r);march(rO,rD,t0,L,aimT,inp.pad||tast?.006:.012);return aimT}
-const zielFuer=(id,i)=>{const h=hz(P1,i,id),s=id==='blink'&&P1===ICH?{...SP[id],rng:Math.min(90,30*zKraft('tempo'))}:h&&h.r?{...SP[id],rng:h.r}:SP[id],T={p:aimT.p.clone(),o:aimT.o,b:aimT.b};if(s.rng&&id!=='tele'){const d=T.p.distanceTo(P1.p),r=s.rng;if(d>r){T2.subVectors(T.p,P1.p).multiplyScalar(r/d);T.p.copy(P1.p).add(T2);T.o=null;T.b=chunkAt(T.p.x,T.p.y,T.p.z,.3)>=0;if(!s.hold)T.p.y=Math.max(T.p.y,groundH(T.p.x,T.p.z))}}return T};
+const zielFuer=(id,i)=>{const h=hz(P1,i,id),s=id==='blink'&&P1===ICH?{...SP[id],rng:Math.min(90,30*zKraft('tempo'))}:h&&h.r?{...SP[id],rng:h.r}:{...SP[id],rng:zReich(id)},T={p:aimT.p.clone(),o:aimT.o,b:aimT.b};if(s.rng&&id!=='tele'){const d=T.p.distanceTo(P1.p),r=s.rng;if(d>r){T2.subVectors(T.p,P1.p).multiplyScalar(r/d);T.p.copy(P1.p).add(T2);T.o=null;T.b=chunkAt(T.p.x,T.p.y,T.p.z,.3)>=0;if(!s.hold)T.p.y=Math.max(T.p.y,groundH(T.p.x,T.p.z))}}return T};
 
 /* ---------- Fertigkeiten ---------- */
 const CD=[0,0,0,0],HS=[null,null,null,null];
@@ -27,7 +27,7 @@ function slotAus(i,ab){const h=HS[i];HS[i]=null;if(!h||!P1||!P1.alive)return;con
 /* Der eigene Held zaubert mit den Werten aus HZ */
 const hz=()=>null,pause=(u,i,id)=>SP[id].cd;
 /* Wirkung einer Eigenschaft auf ihre Fähigkeiten: 12 % je Punkt, dazu Level und Ausrüstung. zd = Dauer, wächst langsamer */
-const zKraft=()=>1,zF=()=>CT.zk||1,zD=()=>CT.zd||1;
+const zKraft=()=>1,zF=()=>(CT.zk||1)*zR(),zD=()=>(CT.zd||1)*zR();
 function zaubere(i,id){zielen();const T=zielFuer(id,i);rumSp(id);CD[i]=pause(P1,i,id);const u=P1,h=hz(u,i,id),a=null,zk=a?zKraft(a):1,go=()=>u.alive&&mit(a?{...u.ct,k:zk*(h&&h.k||1),zk,zd:1+.05*D.ch.at[a],gr:h?h.gr:undefined}:h?{...u.ct,k:(u.ct.k||1)*(h.k||1),gr:h.gr}:u.ct,()=>CAST[id](u.ctx,T));if(istMann()||u.fz)return go();u.cast(.5);if(id==='blink'||id==='satz')go();else later(.13,go)}
 function loslassen(){for(let i=0;i<4;i++){const h=HS[i];HS[i]=null;if(h&&SP[h.id].hold&&P1&&P1.ct)mit(P1.ct,()=>HOLD[h.id].off(PC,zielFuer(h.id),h.st))}if(P1){if(!istMann())P1.hold=false;P1.block=false;P1.spann=0}inp.up=0}
 

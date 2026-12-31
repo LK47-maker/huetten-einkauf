@@ -12,7 +12,7 @@ function viele(key,bau,vs,n,o={}){const g=GEO[key]||(GEO[key]=voxGeo([{p:(p=>(ba
   const M=new THREE.InstancedMesh(g,m,n),e=new THREE.Euler(),q=new THREE.Quaternion(),p=new V3(),s=new V3(),Z=new V3(0,0,1),A=new THREE.Matrix4(),N=new THREE.Matrix4().makeScale(0,0,0);M.frustumCulled=false;M.castShadow=!o.leucht;M.receiveShadow=!o.leucht;for(let i=0;i<n;i++){M.setMatrixAt(i,N);if(o.f){const c=lin(pick(o.f));if(o.leucht)c.multiplyScalar(3);M.setColorAt(i,c)}}scene.add(M);
   const V={M,setz(i,x,y,z,k,rx,ry,rz,sy=1){A.compose(p.set(x,y,z),q.setFromEuler(e.set(rx,ry,rz,'YXZ')),s.set(k,k*sy,k));M.setMatrixAt(i,A)},dir(i,x,y,z,d,r,l){A.compose(p.set(x,y,z),q.setFromUnitVectors(Z,s.copy(d).normalize()),s.set(r,r,l));M.setMatrixAt(i,A)},weg(i){M.setMatrixAt(i,N)},fertig(){M.instanceMatrix.needsUpdate=true},drop(){if(!OFFEN.has(V))return;OFFEN.delete(V);scene.remove(M);m.dispose();M.dispose()}};OFFEN.add(V);return V}
 const E={R,clamp,V3,THREE,vp,h3:hsh,n3:rausch,t:()=>time,
-  cen:o=>cen(o,new V3()),nah(p,r,f){const L=[];targets(p,r,o=>L.push(o));for(const o of L)if(o.alive&&!o.weg)f(o)},naechst:(p,r,S)=>nearestT(p,r,S,false),
+  cen:o=>cen(o,new V3()),nah(p,r,f){const L=[];zielR(p,r,o=>L.push(o));for(const o of L)if(o.alive&&!o.weg)f(o)},naechst:(p,r,S)=>nearestT(p,r,S,false),
   weh(o,n,u){hurt(o,n*wutF(u));if(u&&u.wut>time&&u.alive)u.hp=Math.min(u.max,u.hp+u.max*.022)},
   stoss(o,x,y,z,s=3){tossV(o,x,y,z,s)},
   zieh(o,p,k,dt,dreh){if(o.schutz>0||o.D.big&&o.art==='wesen')k*=.4;const b=lift(o);if(b.held)return;const c=cen(o,T3),dx=p.x-c.x,dz=p.z-c.z,l=Math.hypot(dx,dz)||1,v=Math.min(11,2+l*1.6)*k,w=dreh?Math.min(9,2+l*1.3):0,q=Math.min(1,dt*5/Math.sqrt(b.m||1));b.v.x+=(dx/l*v-dz/l*w-b.v.x)*q;b.v.z+=(dz/l*v+dx/l*w-b.v.z)*q;const h=c.y-p.y;if(h<1.5)b.v.y+=(9.8+(1.5-h)*9)*dt;b.t=0},
@@ -26,12 +26,12 @@ const E={R,clamp,V3,THREE,vp,h3:hsh,n3:rausch,t:()=>time,
   maul:u=>u.hand(new V3()),schulter(u){u.m.updateMatrixWorld(true);return(u.b.a70||u.b.tip).getWorldPosition(new V3())},
   boden:(x,z)=>surfH(x,z),stand:(x,z,y)=>floorAt(x,z,y),rand(p){p.x=clamp(p.x,-LIM,LIM);p.z=clamp(p.z,-LIM,LIM)},fest_:p=>chunkAt(p.x,p.y,p.z,.15)>=0,
   mauer(p,r,w){if(chunkAt(p.x,p.y,p.z,r*.6)>=0)blast(p.x,p.y,p.z,r,w*PW.w,.7)},krater(p,r,d){if(!gesperrt(p.x,p.y,p.z))crater(p.x,p.z,r,d)},
-  schlag(p,r,d,o={}){hit(p,r*.8,o.w||90,d*wutF(o.u),{cr:o.kr,toss:o.stoss||0,sc:0,sh:0,push:1})},
+  schlag(p,r,d,o={}){zRoh(hit)(p,r*.8,o.w||90,d*wutF(o.u),{cr:o.kr,toss:o.stoss||0,sc:0,sh:0,push:1})},
   schuss:o=>schuss(o),ef:o=>ef(o),spaeter:(s,f)=>later(s,f),viele,
   teil(a,x,y,z,h,s,l,vx=0,vy=0,vz=0,g=0){const c=lf(h);part(x,y,z,a==='g'?{c:mal(c,4.5),k:1,a:1,s0:s/2.6,s1:s/7,l,v:[vx,vy,vz],d:.8,g}:{c,k:1,a:1,s0:s/2.6,s1:s/6,l,v:[vx,vy,vz],d:.8,g})},
   stein:(x,y,z,vx,vy,vz,s,f)=>rock(x,y,z,vx,vy,vz,s*.62,f),
   linie(h,w){const c=mal(lf(h),1.6);return{setz(a,b){beam(a,b,w,c,1)},drop(){}}},
-  ring(p,h,r,d){ring(p,mal(lf(h),1.7),r,d)},welle(p,r){druck(new V3(p.x,p.y+1,p.z),r,1)},licht(x,y,z,h,k){flash(x,y,z,k,h)},kam(p,k){shake+=k/(1+cam.position.distanceToSquared(p)*.003)},
+  ring(p,h,r,d){ringR(p,mal(lf(h),1.7),r,d)},welle(p,r){druck(new V3(p.x,p.y+1,p.z),r,1)},licht(x,y,z,h,k){flash(x,y,z,k,h)},kam(p,k){shake+=k/(1+cam.position.distanceToSquared(p)*.003)},
   wisch:(a,b,d,v)=>SND.whoosh(null,0,a,b,d,v*.7),heul(a,b,d,v){SND.ton(a,b,d,v*.5,'sawtooth');SND.ton(a*1.01,b*1.02,d,v*.6,'triangle')},knurr(a,b,d,v){SND.ton(a,b,d,v*.7,'sawtooth')},
   bumm:(p,k)=>SND.boom(p.x,p.z,k*.8),rumpel:(p,k)=>SND.rumble(p.x,p.z,k),klick:f=>SND.ton(f,f*.6,.08,.08,'square'),klirr:o=>klirr(o.p,1),plopp:n=>SND.ton(260+n*50,90+n*20,.16,.12,'sine'),
   platsch(p,k){SND.burst(p.x,p.z,{v:.45*k,f:1900,fe:.25,t:.45,sub:70,r:4000})},zisch(p){SND.burst(p.x,p.z,{v:.3,f:7500,fe:.5,t:1.3,r:3000})},
@@ -42,7 +42,7 @@ const K=monsterKern(E),{DEF,FERT}=K;
 for(const k of K.KEYS){const d=DEF[k];WLOOK[k]={c1:d.c1,c2:d.c2,mc:d.mc};BE[k]={n:d.n,t:d.t,spd:d.spd,hp:d.hp,slots:d.slots,h:d.h,r:d.r,sz:1,jump:d.jump,nah:d.nah,...(d.big?{big:1}:{}),...(d.smash?{smash:1}:{})};HD[k]={o:'magier',ab:3,k:{}};MODELL[k]=()=>K.BAU[k]()}
 const WEIT={krallen:4.6,einsaugen:9,rudel:40,blutmond:30,teilen:30};
 for(const[id,[n,t,cd,rng,m,ic,rum,,hold]]of Object.entries(FERT)){SP[id]={n,t,cd,rng};if(m)SP[id].m=m;if(hold)SP[id].hold=1;if(WEIT[id])SP[id].weit=WEIT[id];IC[id]=ic;RUM[id]=rum}
-const ctx=(C,T,id)=>({u:C.u,p:T.p.clone(),o:T.o||null,src:()=>C.src(),dir:C.dir(),base:C.base.clone(),r:1,weit:SP[id].rng,hex:C.hex});
+const ctx=(C,T,id)=>({u:C.u,p:T.p.clone(),o:T.o||null,src:()=>C.src(),dir:C.dir(),base:C.base.clone(),/* Größe und Reichweite nach Level */r:zG(),weit:SP[id].rng*zR(),hex:C.hex});
 for(const id in K.TUN)CAST[id]=(C,T)=>K.TUN[id](ctx(C,T,id));
 for(const id in K.HALT){const H=K.HALT[id];HOLD[id]={on(C,T,s){H.on(ctx(C,T,id),s)},upd(C,T,dt,s){const u=C.u,e=u?u.el||0:0,y=u?u.yawT:0;H.upd(ctx(C,T,id),dt,s,u?{x:Math.sin(y)*Math.cos(e),y:Math.sin(e),z:Math.cos(y)*Math.cos(e)}:null)},off(C,T,s){H.off(ctx(C,T,id),s)}}}
 

@@ -20,7 +20,7 @@ let wgX=null,wgZ=0,wgR='',wgM=0;function wegTakt(){const u=P1;if(!u||!u.alive||l
 {const e=document.createElement('div');e.id='xpw';e.innerHTML='<div id="xpb"></div>';$('hpw').after(e)}
 function epHud(){if(!D||!P1)return;const k=D.fig,l=lvVon(k),M=lvMax(k);$('xpb').style.transform=`scaleX(${l>=M?1:clamp((D.xp[k]?D.xp[k][1]:0)/xpBis(l,giVon(k)),0,1)})`;$('xpw').classList.toggle('max',l>=M)}
 const lvText=k=>{const l=lvVon(k),M=lvMax(k);return l>=M?`Level ${l}, höchstes Level`:`Level ${l} von ${M}, noch ${zahl(Math.ceil(xpBis(l,giVon(k))-(D.xp[k]?D.xp[k][1]:0)))} EP`};
-const lvBalken=k=>{const l=lvVon(k),M=lvMax(k);return`<div class="lvz"><b>${lvText(k)}</b><i><s style="width:${l>=M?100:Math.round(100*(D.xp[k]?D.xp[k][1]:0)/xpBis(l,giVon(k)))}%"></s></i></div>`};
+let lvBalken=k=>{const l=lvVon(k),M=lvMax(k);return`<div class="lvz"><b>${lvText(k)}</b><i><s style="width:${l>=M?100:Math.round(100*(D.xp[k]?D.xp[k][1]:0)/xpBis(l,giVon(k)))}%"></s></i></div>`};
 {const a=mkSlots;mkSlots=()=>{a();epHud()}}
 
 /* ---------- Wurfmesser: drei Stück im Fächer, kostet kein Mana ---------- */
