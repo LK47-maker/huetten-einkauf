@@ -13,5 +13,6 @@ Jeder öffnet den Link, tippt auf seinen Namen und ist mit den anderen in dersel
 - `js/koop.js`: gemeinsame Gegner, Treffer, zerstörte Häuser, Bündnisse.
 - `js/welt-karte.js`: die Weltkarte, ein Zeichen je 400-Meter-Feld.
 - `js/orte.js`: Städte, Anlagen, Ruftürme, Truhen, Geschichte. `js/reise.js`: Reisen, Grüfte, Verstecke, Bosskämpfe. `js/kern.js`: Figuren, Splitter, Spielstand.
+- `js/einsturz.js`: Statik und Einsturz wie in Voxel-Magie Stadt. Häuser kippen am Stück oder sacken zusammen, auf allen Geräten gleich.
 - `js/arena.js`: die sechs Arenen mit Grundriss, Bau, Publikum, Toren und Wellen. `js/stadtautos.js`: parkende Autos, Karosserien aus Voxel-Panzer.
 - Der Spielstand liegt im Browser des jeweiligen Geräts.

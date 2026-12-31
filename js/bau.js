@@ -3,7 +3,7 @@ const CMAX=49152,CROW=128;
 const chD=new Float32Array(CROW*2*(CMAX/CROW)*4);let chTex,chDirty=false,CN=0;
 const C={x:new Float32Array(CMAX),y:new Float32Array(CMAX),z:new Float32Array(CMAX),hx:new Float32Array(CMAX),hy:new Float32Array(CMAX),hz:new Float32Array(CMAX),
   vx:new Float32Array(CMAX),vy:new Float32Array(CMAX),vz:new Float32Array(CMAX),wx:new Float32Array(CMAX),wy:new Float32Array(CMAX),wz:new Float32Array(CMAX),
-  q:new Float32Array(CMAX*4),st:new Uint8Array(CMAX),hp:new Float32Array(CMAX),mat:new Uint8Array(CMAX),b:new Uint16Array(CMAX),gr:new Uint8Array(CMAX),lim:new Float32Array(CMAX),vol:new Float32Array(CMAX),t:new Float32Array(CMAX),del:new Float32Array(CMAX),lx:new Float32Array(CMAX),lz:new Float32Array(CMAX),tn:new Float32Array(CMAX*3),tp:new Float32Array(CMAX*3),nb:[]};
+  q:new Float32Array(CMAX*4),st:new Uint8Array(CMAX),hp:new Float32Array(CMAX),mat:new Uint8Array(CMAX),b:new Uint16Array(CMAX),gr:new Uint8Array(CMAX),lim:new Float32Array(CMAX),vol:new Float32Array(CMAX),t:new Float32Array(CMAX),del:new Float32Array(CMAX),lx:new Float32Array(CMAX),lz:new Float32Array(CMAX),tn:new Float32Array(CMAX*3),tp:new Float32Array(CMAX*3),n:new Float32Array(CMAX),nb:[]};
 const BL=[],CG=Array.from({length:RZN*RZN},()=>null);  // Bauwerke, 2-m-Raster
 const dyn=[];let totalC=0,lostC=0;
 const M={PUTZ:0,ZIEGEL:1,DACH:2,HOLZ:3,GLAS:4,STEIN:5,BALKEN:6,BETON:7,FASSADE:8,LAMPE:9,QUADER:10,EISEN:11,TUCH:12,NEON:13,PLATTE:14};
@@ -66,7 +66,7 @@ class Bld{
     const P=[],Nn=[],A=[],V=[],K=[],I=[],II=[],mk=new Int32Array(4096),S=this;
     for(let q=0;q<L.length;q++){const T=L[q],ci=CN++;let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const i of T){const x=i%W,z=(i/W|0)%D,y=i/(W*D)|0;lo=[Math.min(lo[0],x),Math.min(lo[1],y),Math.min(lo[2],z)];hi=[Math.max(hi[0],x),Math.max(hi[1],y),Math.max(hi[2],z)]}
       const mat=this.m[T[0]]-1,lx=((lo[0]+hi[0]+1)/2+d[0])*VS,ly=((lo[1]+hi[1]+1)/2+d[2])*VS,lz=((lo[2]+hi[2]+1)/2+d[4])*VS,wx=this.x+lx*this.c+lz*this.s,wz=this.z-lx*this.s+lz*this.c,wy=this.y0+ly;
-      C.x[ci]=wx;C.y[ci]=wy;C.z[ci]=wz;C.hx[ci]=(hi[0]-lo[0]+1)*VS/2;C.hy[ci]=(hi[1]-lo[1]+1)*VS/2;C.hz[ci]=(hi[2]-lo[2]+1)*VS/2;C.lx[ci]=lx;C.lz[ci]=lz;C.mat[ci]=mat;C.b[ci]=this.id;C.vol[ci]=o.vol??Math.min(.5,T.length*.125);C.hp[ci]=TOUGH[mat]*(this.zaun?1:BAUHP)*(o.hp?.[this.g[T[0]]]??o.hpa??1);C.gr[ci]=lo[1]+d[2]<=(o.gr??0)?1:0;C.q[ci*4]=C.q[ci*4+1]=C.q[ci*4+2]=0;C.q[ci*4+3]=1;C.st[ci]=0;C.tn.set([0,1,0],ci*3);C.tp.set([lx,wy+C.hy[ci],lz],ci*3);
+      C.x[ci]=wx;C.y[ci]=wy;C.z[ci]=wz;C.hx[ci]=(hi[0]-lo[0]+1)*VS/2;C.hy[ci]=(hi[1]-lo[1]+1)*VS/2;C.hz[ci]=(hi[2]-lo[2]+1)*VS/2;C.lx[ci]=lx;C.lz[ci]=lz;C.mat[ci]=mat;C.b[ci]=this.id;C.vol[ci]=o.vol??Math.min(.5,T.length*.125);C.n[ci]=T.length;C.hp[ci]=TOUGH[mat]*(this.zaun?1:BAUHP)*(o.hp?.[this.g[T[0]]]??o.hpa??1);C.gr[ci]=lo[1]+d[2]<=(o.gr??0)?1:0;C.q[ci*4]=C.q[ci*4+1]=C.q[ci*4+2]=0;C.q[ci*4+3]=1;C.st[ci]=0;C.tn.set([0,1,0],ci*3);C.tp.set([lx,wy+C.hy[ci],lz],ci*3);
       this.r=Math.max(this.r,Math.hypot(lx,lz)+Math.max(C.hx[ci],C.hz[ci]));wrC(ci);if(!this.zaun)totalC++;
       /* Flächen: außen (0) mit Farbe, innen (1) grob zusammengefasst */const B=[hi[0]-lo[0]+1,hi[1]-lo[1]+1,hi[2]-lo[2]+1],st=[1,W*D,W];
       for(let f=0;f<6;f++){const a=f>>1,u=(a+1)%3,w=(a+2)%3,sg=f&1?-1:1,Um=B[u],Wm=B[w];if(Um*Wm>4096)continue;for(let s=0;s<B[a];s++){let any=0;const cc=[0,0,0];cc[a]=s;for(let j=0;j<Wm;j++)for(let i=0;i<Um;i++){cc[u]=i;cc[w]=j;const X=[cc[0]+lo[0],cc[1]+lo[1],cc[2]+lo[2]],k=(X[1]*D+X[2])*W+X[0];let v=0;if(id[k]===q){const na=X[a]+sg,out=na<0||na>=[W,Hh,D][a],nq=out?-1:id[k+sg*st[a]];if(nq!==q){v=nq<0?this.f[k]+1+(this.m[k]-1)*0x2000000:0x40000000+(this.m[k]-1)*0x2000000;any=1}}mk[j*Um+i]=v}
@@ -198,8 +198,10 @@ function blast(x,y,z,rad,pow,push=1){if(gesperrt(x,y,z)){kuppelTreffer(x,y,z,Mat
 const MATF=[0xf1e4c4,0xb8644a,0xb85038,0x9a6b40,0x8fd3ff,0xb0a898,0x6b4a30,0x999999,0x8fd3ff,0xffffff,0xcfc3a8,0x5b626b,0xd8cbb0,0x8fe8ff,0x6f7c9a];
 function splitter(i,vx,vy,vz){const f=MATF[C.mat[i]];for(let q=0;q<2;q++)rock(C.x[i]+R(-.7,.7),C.y[i]+R(-.6,.6),C.z[i]+R(-.6,.6),vx+R(-3,3),vy+R(0,3),vz+R(-3,3),R(.12,.26),f)}
 const LAG=[];                                  // zeitversetztes Nachbröckeln
+/* Einzelnes Nachbröckeln, für Häuser draußen übernimmt einsturz.js */
+function statik(b){const s=support(b);let n=0;for(let i=b.first;i<b.last;i++)if(C.st[i]===0&&!C.del[i]&&s[i-b.first]>C.lim[i]){C.del[i]=.02+Math.random()*.28+(s[i-b.first]>90?0:.35);LAG.push(i);n++}if(n>14)SND.rumble(b.x,b.z,Math.min(1,n/80))}
 function updChunks(dt){
-  for(const b of BL)if(b.dirty>0&&(b.dirty-=dt)<=0){b.dirty=0;const s=support(b);let n=0;NAVD.add(b);for(let i=b.first;i<b.last;i++)if(C.st[i]===0&&!C.del[i]&&s[i-b.first]>C.lim[i]){C.del[i]=.02+Math.random()*.28+(s[i-b.first]>90?0:.35);LAG.push(i);n++}if(n>14)SND.rumble(b.x,b.z,Math.min(1,n/80))}
+  for(const b of BL)if(b.dirty>0&&(b.dirty-=dt)<=0){b.dirty=0;NAVD.add(b);statik(b)}
   for(let k=LAG.length-1;k>=0;k--){const i=LAG[k];if((C.del[i]-=dt)<=0){C.del[i]=0;LAG.splice(k,1);if(C.st[i]===0){detach(i,R(-.6,.6),R(-.5,.2),R(-.6,.6),.6);if(Math.random()<.16)puff(C.x[i],C.y[i],C.z[i],'mauer',R(1.5,3))}}}
   for(let k=dyn.length-1;k>=0;k--){const i=dyn[k];if(C.st[i]!==1){dyn[k]=dyn[dyn.length-1];dyn.pop();continue}
     C.t[i]+=dt;C.vy[i]-=9.8*dt;C.x[i]+=C.vx[i]*dt;C.y[i]+=C.vy[i]*dt;C.z[i]+=C.vz[i]*dt;const q=i*4;let a=C.q[q],b=C.q[q+1],c=C.q[q+2],d=C.q[q+3];const wx=C.wx[i]*dt*.5,wy=C.wy[i]*dt*.5,wz=C.wz[i]*dt*.5;
