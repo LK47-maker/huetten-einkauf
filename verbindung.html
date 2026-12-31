@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kronensplitter: Verbindungstest</title>
 <style>:root{color-scheme:dark}body{margin:0;padding:22px;background:#1b2038;color:#fff;font:600 17px/1.4 system-ui,sans-serif;max-width:560px}h1{font-size:26px;color:#ffd23a;margin:0 0 8px}button{font:inherit;color:#14162a;background:#ffd23a;border:0;border-radius:12px;padding:13px 18px;margin:8px 8px 8px 0}li{margin:5px 0}.ok{color:#7ee37a}.nix{color:#ff9a8c}a{color:#9fc4ff}</style></head><body>
 <h1>Verbindungstest</h1><p>Jeder öffnet diese Seite auf seinem Gerät und tippt auf seinen Namen. Grün heißt: Das Spiel findet die anderen.</p><div id="w"></div><ul id="v"></ul><ul id="l"></ul><p><a href="./">Zum Spiel</a></p>
-<script src="js/vorher.js"></script><script src="js/netz.js"></script>
+<script src="js/vorher.js?v=9d62c590"></script><script src="js/netz.js?v=9d62c590"></script>
 <script>
 const e=document.getElementById.bind(document),Z={};let n=0;e('w').innerHTML=SPIELER.map((s,i)=>'<button data-i="'+i+'">'+s.n+'</button>').join('');
 for(const b of e('w').children)b.onclick=()=>{NETZ.start_(+b.dataset.i,RAUM);for(const c of e('w').children)c.style.opacity=c===b?1:.4};
