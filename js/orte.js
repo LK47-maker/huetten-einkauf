@@ -92,7 +92,7 @@ wegelagerer=(a=>function(dt){if(!KO.herr||SIG.length)return;a(dt)})(wegelagerer)
 const nahV=()=>{let b=null,bd=1e9;for(const k in VERSTO){if(D.boss[VERSTO[k]]>0)continue;const[i,j]=k.split(',').map(Number),d=Math.hypot(i-OW.i,j-OW.j)-(D.ow.entd[k]?30:0);if(d<bd){bd=d;b=[i,j]}}return b};
 const bestS=(t,ok)=>{let b=null,bd=1e9;for(let j=0;j<WN;j++)for(let i=0;i<WN;i++){if(!t.includes(kartT(i,j)))continue;const k=i+','+j;if(ok&&!ok(k))continue;const d=Math.hypot(i-OW.i,j-OW.j)*.6+Math.hypot(i-HEIM[0],j-HEIM[1]);if(d<bd){bd=d;b=[i,j]}}return b};
 const STORY=[
- {t:'Geh nach Neustadt',z:()=>[13,10],ok:()=>D.ow.entd[FREISTADT]===1,s:'Die Krone der Welt ist zersprungen. Ihre Splitter stecken in jedem, der kämpft. Drei sind losgezogen, sie zu holen: Victor, Leonard und Henry.'},
+ {t:'Geh nach Neustadt',z:()=>[13,10],ok:()=>D.ow.entd[FREISTADT]===1,s:'Die Krone der Welt ist zersprungen. Ihre Splitter stecken in jedem, der kämpft. Drei sind losgezogen, sie zu holen.'},
  {t:'Sichere 40 Splitter an einem Rufturm',z:()=>[13,10],ok:()=>D.bank+ausgabe()>=40,s:'Was du trägst, kann dir jeder nehmen. Nur was am Rufturm liegt, gehört dir.'},
  {t:'Schalte einen zweiten Ritter frei',z:()=>null,ok:()=>Object.keys(D.frei).length>=2,s:'In den Splittern schlafen Kämpfer. Ritter zuerst, dann Soldaten. Der Rest wacht später auf.'},
  {t:'Befreie eine Anlage bei der Stadt',z:()=>bestS('X',k=>!D.ow.leer[k]),ok:()=>Object.keys(ANLAGE).some(k=>D.ow.leer[k]),s:'Besatzer sitzen im Tanklager, im Fort und auf den Höfen. Vorsicht mit Feuer.'},

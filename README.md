@@ -1,15 +1,15 @@
 # Kronensplitter
 
-Offene Voxel-Welt für drei Spieler (Victor, Leonard, Henry), gebaut aus Voxel Heldenhalle, Voxel-Magie Stadt und Crownless.
+Offene Voxel-Welt für bis zu drei Spieler je Raum, gebaut aus Voxel Heldenhalle, Voxel-Magie Stadt und Crownless.
 
 **Spielen:** https://lk47-maker.github.io/huetten-einkauf/
 
-Jeder öffnet den Link, tippt auf seinen Namen und ist mit den anderen in derselben Welt. Ein eigener Raum geht mit `?raum=name` am Ende der Adresse, dann müssen alle denselben Link nehmen.
+Raum wählen, Spieler 1, 2 oder 3 antippen, los. Wer im selben Raum ist, spielt in derselben Welt; andere Räume bekommen davon nichts mit. „Einladen“ teilt den Link zum Raum (`?raum=Name`). Belegte Plätze sind im Titelbild gesperrt.
 
 ## Technik
 
 - Reines HTML, CSS und JavaScript, kein Bauschritt. Three.js r159 liegt als `three.min.js` dabei (MIT-Lizenz).
-- `js/netz.js`: Verbindung direkt von Gerät zu Gerät (WebRTC), vermittelt über öffentliche MQTT-Server. Klappt die direkte Leitung nicht, läuft alles über die Vermittler. Übertragen werden nur Spieldaten und der gewählte Name.
+- `js/netz.js`: Verbindung direkt von Gerät zu Gerät (WebRTC), vermittelt über öffentliche MQTT-Server. Klappt die direkte Leitung nicht, läuft alles über die Vermittler. Übertragen werden nur Spieldaten und die Spielernummer.
 - `js/koop.js`: gemeinsame Gegner, Treffer, zerstörte Häuser, Bündnisse.
 - `js/welt-karte.js`: die Weltkarte, ein Zeichen je 400-Meter-Feld.
 - `js/orte.js`: Städte, Anlagen, Ruftürme, Truhen, Geschichte. `js/reise.js`: Reisen, Grüfte, Verstecke, Bosskämpfe. `js/kern.js`: Figuren, Splitter, Spielstand.

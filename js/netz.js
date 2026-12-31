@@ -1,4 +1,5 @@
-/* ========== Netz: drei Handys, ein Raum ==========
+/* ========== Netz: je Raum bis zu drei Handys ==========
+   Nachrichten gehen nur an den eigenen Raum. Im Titelbild hört das Spiel nur zu (N.lausche) und zeigt, welche Plätze belegt sind.
    Zwei Wege gleichzeitig. Direkt von Gerät zu Gerät (WebRTC), das ist schnell. Klappt das nicht, weil Hotel-WLAN oder
    Mobilfunk es sperren, laufen dieselben Nachrichten über öffentliche MQTT-Vermittler. Als letzter Weg dient der Vermittler von PeerJS, den
    auch Blockgas und die anderen Mehrspieler-Spiele benutzen: Er geht über den normalen Web-Anschluss 443. Verbinden, Trennen und Wiederkommen gehen von selbst.
@@ -7,7 +8,7 @@ const NETZ=(()=>{
 const VERM=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://public:public@public.cloud.shiftr.io/','peerjs'];
 const EIS_=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
 const q=new URLSearchParams(location.search),test=q.get('mqtt');const L=test?test.split(','):VERM;
-const N={an:false,nr:-1,id:'',raum:'',leute:new Map(),hoer:{},seq:0,log:[],start:0,weg:0,ab:0,auf:0,stat:''};
+const N={an:false,nr:-1,id:'',raum:'',leute:new Map(),sitz:new Map(),hoer:{},seq:0,log:[],start:0,weg:0,ab:0,auf:0,stat:''};
 const enc=new TextEncoder(),dec=new TextDecoder();
 N.id=(()=>{let i='';try{i=sessionStorage.getItem('ks-id')||''}catch(e){}if(!i){i=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('ks-id',i)}catch(e){}}return i})();
 /* ---------- MQTT 3.1.1, nur das Nötigste ---------- */
@@ -37,14 +38,14 @@ class Stern{constructor(i){this.i=i;this.ok=false;this.w=2000;this.va=0;this.n=0
 /* Als Artefakt auf claude.ai sind WebRTC und fremde Server gesperrt. Dort läuft alles über den Raum der Seite („room“):
    höchstens 4 KB je Sendung und rund 40 in der Sekunde, darum wird gesammelt und Großes zerlegt */
 const imArtefakt=()=>!!(window.claude&&typeof window.claude.use==='function');
-class RaumV{constructor(i){this.i=i;this.ok=false;this.q=[];this.teil=new Map();this.weg=[];this.los()}
+class RaumV{constructor(i){this.i=i;this.raum=N.raum.slice(15);/* alle Räume teilen sich eine Leitung, darum steht der Raum in jeder Sendung */this.ok=false;this.q=[];this.teil=new Map();this.weg=[];this.los()}
   async los(){let r=null;try{r=await window.claude.use('room')}catch(e){}if(!N.an||this.zu)return;if(!r){this.nix();return}this.r=r;const f=()=>this.nix();
     try{this.weg.push(r.on('k',m=>{if(!m.sameTab)this.rein(m.data,m.peer)},f),r.onConnection(c=>{this.ok=!!c;zustand();if(c)gruss(true)},f));this.takt=setInterval(()=>this.raus(),75)}catch(e){this.nix()}}
   nix(){this.ok=false;N.raumAus=true;clearInterval(this.takt);zustand()}
-  rein(d,peer){if(!d||typeof d!=='object')return;if(Array.isArray(d.a))for(const e of d.a.slice(0,60))empfang(JSON.stringify(e),'m'+this.i);else if(Array.isArray(d.t)){const[id,k,n,s]=d.t;if(typeof s!=='string'||!(n>1&&n<200&&k>=0&&k<n))return;const w=peer+':'+id,o=this.teil.get(w)||{n,L:[],c:0};if(o.L[k]===undefined){o.L[k]=s;o.c++}this.teil.set(w,o);if(o.c===o.n){this.teil.delete(w);empfang(o.L.join(''),'m'+this.i)}if(this.teil.size>30)this.teil.delete(this.teil.keys().next().value)}}
+  rein(d,peer){if(!d||typeof d!=='object'||d.r!==this.raum)return;if(Array.isArray(d.a))for(const e of d.a.slice(0,60))empfang(JSON.stringify(e),'m'+this.i);else if(Array.isArray(d.t)){const[id,k,n,s]=d.t;if(typeof s!=='string'||!(n>1&&n<200&&k>=0&&k<n))return;const w=peer+':'+id,o=this.teil.get(w)||{n,L:[],c:0};if(o.L[k]===undefined){o.L[k]=s;o.c++}this.teil.set(w,o);if(o.c===o.n){this.teil.delete(w);empfang(o.L.join(''),'m'+this.i)}if(this.teil.size>30)this.teil.delete(this.teil.keys().next().value)}}
   pub(s){if(!this.ok)return false;if(this.q.length>160)this.q.splice(0,80);this.q.push(s);return true}
   raus(){if(!this.ok)return;for(let m=0;m<2&&this.q.length;m++){let L=[],n=20;while(this.q.length){const s=this.q[0],g=enc.encode(s).length;if(g>3600){if(L.length)break;this.q.shift();const id=++N.seq,T=[];for(let i=0;i<s.length;i+=1200)T.push(s.slice(i,i+1200));T.forEach((t,k)=>setTimeout(()=>this.schick({t:[id,k,T.length,t]}),k*45));break}if(n+g>3600)break;n+=g+1;L.push(JSON.parse(this.q.shift()))}if(L.length)this.schick({a:L})}}
-  schick(d){const p=this.r&&this.r.emit('k',d);if(p&&p.catch)p.catch(e=>{if(e&&e.code==='not_permitted'){N.raumNein=true;this.nix()}})}
+  schick(d){d.r=this.raum;const p=this.r&&this.r.emit('k',d);if(p&&p.catch)p.catch(e=>{if(e&&e.code==='not_permitted'){N.raumNein=true;this.nix()}})}
   aus(){this.zu=true;clearInterval(this.takt);for(const f of this.weg)try{f()}catch(e){}this.weg=[];this.ok=false}}
 let V=[];
 /* ---------- Mitspieler und direkte Leitung ---------- */
@@ -65,6 +66,7 @@ function sende(art,daten,o={}){if(!N.an||N.nr<0)return;const s=JSON.stringify([N
   let offen=fehlt.slice();for(const v of V){if(!offen.length)break;const da=offen.filter(p=>p.m.has(v.i));if(!da.length)continue;if(v.pub(s))offen=offen.filter(p=>!p.m.has(v.i))}
   if(offen.length&&!o.u)for(const v of V)v.pub(s)}
 function empfang(s,weg){if(s.length>400000)return;let a;try{a=JSON.parse(s)}catch(e){return}if(!Array.isArray(a))return;const[nr,id,n,art]=a;if(!(nr>=0&&nr<SPIELER.length&&Number.isInteger(nr))||typeof id!=='string'||id.length>16||typeof art!=='string')return;if(id===N.id)return;N.auf+=s.length;
+  if(N.nr<0){/* nur zuhören */if(art==='tsch')N.sitz.delete(nr);else if(art==='hi')N.sitz.set(nr,performance.now());ruf('sitz');return}
   if(nr===N.nr){/* derselbe Name auf zwei Geräten: das ältere bleibt */if(art==='hi'&&+a[4]<N.start){ruf('doppelt',nr)}else if(art==='hi'&&performance.now()-(N.gz||0)>1500){N.gz=performance.now();gruss(true)}return}
   if(art==='tsch'){const p=N.leute.get(nr);if(p&&p.id===id){trenne(p);N.leute.delete(nr);ruf('fort',p);zustand()}return}
   const p=mit(nr,id);p.zu=performance.now();if(weg[0]==='m')p.m.add(+weg[1]);if(p.ges.has(n))return;p.ges.add(n);p.reihe.push(n);if(p.reihe.length>600)p.ges.delete(p.reihe.shift());
@@ -73,8 +75,8 @@ const ruf=(k,...a)=>{const f=N.hoer[k];if(f)try{f(...a)}catch(e){if(N.log.length
 function gruss(jetzt){if(!N.an)return;sende('hi',[N.start,...(N.info?N.info():[])],{m:1})}
 function zustand(){let d=0;for(const p of N.leute.values())if(p.r)d++;const v=V.filter(v=>v.ok).length,s=!N.an?'aus':N.raumAus&&!d?'allein':!v&&!d?'sucht':N.leute.size?d===N.leute.size?'direkt':'vermittelt':'wartet';if(s!==N.stat){N.stat=s;ruf('stat',s)}}
 let takt=0;
-N.start_=(nr,raum)=>{N.stop();N.an=true;N.nr=nr;N.raum='kronensplitter/'+raum.replace(/[^a-z0-9-]/gi,'').slice(0,40);N.start=Date.now();N.raumAus=N.raumNein=false;V=imArtefakt()?[new RaumV(0)]:L.map((u,i)=>u==='peerjs'?new Stern(i):new Verm(u,i));takt=setInterval(()=>{gruss();const n=performance.now();for(const p of[...N.leute.values()])if(n-p.zu>24000){trenne(p);N.leute.delete(p.nr);ruf('fort',p)}zustand()},2500);zustand()};
+N.start_=(nr,raum)=>{N.stop();N.an=true;N.nr=nr;N.raum='kronensplitter/'+raumKey(raum);N.sitz=new Map();N.start=Date.now();N.raumAus=N.raumNein=false;V=imArtefakt()?[new RaumV(0)]:L.map((u,i)=>u==='peerjs'?nr<0?null:new Stern(i):new Verm(u,i)).filter(Boolean);takt=setInterval(()=>{gruss();const n=performance.now();if(nr<0){for(const[k,z]of N.sitz)if(n-z>8000)N.sitz.delete(k);ruf('sitz')}for(const p of[...N.leute.values()])if(n-p.zu>24000){trenne(p);N.leute.delete(p.nr);ruf('fort',p)}zustand()},2500);zustand()};
 N.stop=()=>{if(N.an){try{sende('tsch',[],{m:1});for(const p of N.leute.values())if(p.r)p.r.send(JSON.stringify([N.nr,N.id,++N.seq,'tsch']))}catch(e){}}N.an=false;clearInterval(takt);for(const v of V)v.aus();V=[];for(const p of N.leute.values())trenne(p);N.leute.clear();zustand()};
-N.imArtefakt=imArtefakt;N.sende=sende;N.gruss=gruss;N.verm=()=>V;N.direkt=()=>[...N.leute.values()].filter(p=>p.r).length;
-addEventListener('pagehide',()=>{if(N.an)N.stop()});addEventListener('pageshow',e=>{if(e.persisted&&N.nr>=0&&!N.an)location.reload()});
+N.lausche=raum=>N.start_(-1,raum);N.imArtefakt=imArtefakt;N.sende=sende;N.gruss=gruss;N.verm=()=>V;N.direkt=()=>[...N.leute.values()].filter(p=>p.r).length;
+addEventListener('pagehide',()=>{if(N.an)N.stop()});addEventListener('pageshow',e=>{if(e.persisted&&!N.an)location.reload()});
 return N})();

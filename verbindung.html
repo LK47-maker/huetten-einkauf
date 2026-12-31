@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kronensplitter: Verbindungstest</title>
 <style>:root{color-scheme:dark}body{margin:0;padding:22px;background:#1b2038;color:#fff;font:600 17px/1.4 system-ui,sans-serif;max-width:560px}h1{font-size:26px;color:#ffd23a;margin:0 0 8px}button{font:inherit;color:#14162a;background:#ffd23a;border:0;border-radius:12px;padding:13px 18px;margin:8px 8px 8px 0}li{margin:5px 0}.ok{color:#7ee37a}.nix{color:#ff9a8c}a{color:#9fc4ff}</style></head><body>
-<h1>Verbindungstest</h1><p>Jeder öffnet diese Seite auf seinem Gerät und tippt auf seinen Namen. Grün heißt: Das Spiel findet die anderen.</p><div id="w"></div><ul id="v"></ul><ul id="l"></ul><p><a href="./">Zum Spiel</a></p>
-<script src="js/vorher.js?v=fa479dd2"></script><script src="js/netz.js?v=fa479dd2"></script>
+<h1>Verbindungstest</h1><p>Jeder öffnet diese Seite auf seinem Gerät und wählt einen anderen Spieler. Ihr testet <b id="r"></b>. Grün heißt: Das Spiel findet die anderen.</p><div id="w"></div><ul id="v"></ul><ul id="l"></ul><p><a id="z" href="./">Zum Spiel</a></p>
+<script src="js/vorher.js?v=8b149155"></script><script src="js/netz.js?v=867ef16f"></script>
 <script>
-const e=document.getElementById.bind(document),Z={};let n=0;e('w').innerHTML=SPIELER.map((s,i)=>'<button data-i="'+i+'">'+s.n+'</button>').join('');
+const e=document.getElementById.bind(document),Z={};e('r').textContent='den Raum „'+RAUM+'“';e('z').href=raumLink();let n=0;e('w').innerHTML=SPIELER.map((s,i)=>'<button data-i="'+i+'">'+s.n+'</button>').join('');
 for(const b of e('w').children)b.onclick=()=>{NETZ.start_(+b.dataset.i,RAUM);for(const c of e('w').children)c.style.opacity=c===b?1:.4};
-NETZ.hoer.test=(p,a)=>{(Z[p.nr]||(Z[p.nr]={n:0})).n++};NETZ.hoer.doppelt=()=>{e('l').innerHTML='<li class="nix">Dieser Name ist schon auf einem anderen Gerät offen.</li>'};
+NETZ.hoer.test=(p,a)=>{(Z[p.nr]||(Z[p.nr]={n:0})).n++};NETZ.hoer.doppelt=()=>{e('l').innerHTML='<li class="nix">Dieser Spieler ist schon auf einem anderen Gerät offen.</li>'};
 setInterval(()=>{if(!NETZ.an)return;NETZ.sende('test',[++n]);e('v').innerHTML=NETZ.verm().map((v,i)=>'<li class="'+(v.ok?'ok':'nix')+'">Vermittler '+(i+1)+': '+(v.ok?'verbunden':'noch nicht')+'</li>').join('');e('l').innerHTML=SPIELER.map((s,i)=>{if(i===NETZ.nr)return'';const p=NETZ.leute.get(i);return'<li class="'+(p?'ok':'nix')+'">'+s.n+': '+(p?(p.r?'direkt verbunden':'über Vermittler verbunden')+', '+((Z[i]||{}).n||0)+' Nachrichten':'noch nicht da')+'</li>'}).join('')},1000);
 </script></body></html>

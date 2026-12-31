@@ -230,8 +230,9 @@ body.vor #hud{display:none}
 #titel{position:fixed;inset:0;display:none!important;z-index:8;background:#1b2038 url(titel.jpg) 50% 40%/cover;pointer-events:auto;flex-direction:column;justify-content:space-between;padding:calc(20px + var(--st)) 20px calc(22px + var(--sb))}#titel::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(18,20,36,.5),#0000 34%,#0000 48%,rgba(18,20,36,.86))}#titel.on{display:flex!important}#titel>*{position:relative}
 #titel h1{font-size:clamp(40px,13vw,112px);white-space:nowrap}#titel p{margin:12px 0 0;max-width:40ch}
 #titel>div:last-child{width:min(760px,100%);margin:0 auto;display:grid;gap:10px}
+.ra,#titel .wer{width:100%}.ra{display:flex;gap:8px;justify-content:center;align-items:stretch}#titel .ra button{min-height:48px;min-width:48px;padding:0 12px;font-size:17px;flex:none}#titel .ra #rM,#titel .ra #rP{font-size:26px;padding:0}#rI{flex:0 1 230px;min-width:0;width:100%;height:auto;margin:0;padding:0 8px;text-align:center;font:400 20px/1 var(--dick);color:#14162a;background:#fff;border:3px solid var(--rand);border-radius:12px;user-select:text;-webkit-user-select:text;touch-action:manipulation}#rI:focus{outline:3px solid var(--gelb);outline-offset:1px}#titel .wer button:disabled{opacity:1;filter:grayscale(.75) brightness(.62);color:#fff}
 .frage{font:400 20px/1.1 var(--dick);text-shadow:var(--um);text-align:center}.wer{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-#titel .wer button{min-height:92px;padding:8px 4px;border-radius:18px;background:color-mix(in srgb,var(--f) 82%,#1b2038);border:3px solid var(--rand);box-shadow:0 5px 0 var(--rand);display:grid;place-content:center;gap:5px;justify-items:center;color:#14162a}.wer b{font:400 clamp(22px,6vw,34px)/1 var(--dick)}.wer span{font-size:12.5px;line-height:1.15;text-align:center}#titel .wer button:active{transform:translateY(5px);box-shadow:none}.wer .an{outline:4px solid #fff;outline-offset:1px}
+#titel .wer button{min-height:92px;padding:8px 4px;border-radius:18px;background:color-mix(in srgb,var(--f) 82%,#1b2038);border:3px solid var(--rand);box-shadow:0 5px 0 var(--rand);display:grid;place-content:center;gap:5px;justify-items:center;color:#14162a}.wer b{font:400 clamp(15px,4.7vw,30px)/1 var(--dick);white-space:nowrap}@media(max-width:480px){.ra{flex-wrap:wrap}#rI{flex:1 1 140px}#titel #rE{flex:1 1 100%}}.wer span{font-size:12.5px;line-height:1.15;text-align:center}#titel .wer button:active{transform:translateY(5px);box-shadow:none}.wer .an{outline:4px solid #fff;outline-offset:1px}
 #tFuss{font-size:13px;color:var(--dim);text-align:center;text-shadow:var(--um)}
 /* Figuren */
 #blatt[data-n=fig] #bK{padding:0 12px 8px}
@@ -289,11 +290,11 @@ body.vor #hud{display:none}
   <div id="toast" role="status"></div><div id="hint" role="status"></div>
 </div>
 <div id="aus"><b id="ta"></b><b id="tb"></b><span id="bz"></span><div id="oben"></div><div id="auf"></div><button id="bGott"></button><button id="bBef"><svg viewBox="0 0 24 24"><path d=""/></svg><span id="bBefT"></span></button><div id="tb_"></div><div id="cap"><span id="capT"></span><div class="bk"><div id="capB"></div></div></div><div id="gk"><span id="gkT"></span></div><div id="gp"></div><div id="info"></div><div id="nav"><span id="nS"></span></div><div id="fund"></div><div id="ende"><div id="eb"><button id="eNoch"></button></div></div><button id="mPad2"></button></div>
-<div id="titel"><div><h1>Kronensplitter</h1><p>Eine Welt, drei Leute, vierzig Figuren. Kämpft zusammen oder nehmt euch alles ab.</p></div><div><span class="frage">Wer bist du?</span><div class="wer" id="wer"></div><span id="tFuss">Jeder tippt auf seinen Namen, dann trefft ihr euch von selbst. <span id="tRaum"></span></span></div></div>
+<div id="titel"><div><h1>Kronensplitter</h1><p>Eine Welt, drei Leute, vierzig Figuren. Kämpft zusammen oder nehmt euch alles ab.</p></div><div><div class="ra"><button id="rM" aria-label="Eine Raumnummer zurück">−</button><input id="rI" type="text" aria-label="Raum" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="rP" aria-label="Eine Raumnummer weiter">+</button><button id="rE">Einladen</button></div><span class="frage">Welcher Spieler bist du?</span><div class="wer" id="wer"></div><span id="tFuss">Wer im selben Raum ist, trifft sich von selbst. <span id="tRaum" role="status"></span></span></div></div>
 <div id="blatt" role="dialog" aria-labelledby="bT"><div id="bb"><header><h2 id="bT"></h2><button id="bX" aria-label="Schließen">✕</button></header><div id="bK"></div><div id="bI"></div></div></div>
 <div id="menu" role="dialog" aria-label="Menü"><div id="sheet"><header><h2>Pause</h2><button id="mPad"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M8 3h12c3 0 4 2 5 5l1.500 6c.5 3-2.500 4-4 2l-2.500-3H8l-2.500 3c-1.500 2-4.500 1-4-2L3 8c1-3 2-5 5-5zM8 6.500v4M6 8.500h4M19 7h.01M21 9.500h.01"/></svg><span id="mPadT">Controller</span></button><button id="mX" aria-label="Schließen">✕</button></header>
   <div id="mK_"><button id="mFig">Figuren</button><button id="mKar">Karte</button><button id="mLeu">Mitspieler</button></div>
-  <h3>Schwierigkeit</h3><div class="sg" id="mLv"></div><h3>Umsehen</h3><div class="sg" id="emp"></div><h3>Grafik</h3><div class="sg" id="gfx"></div><h3>Ton</h3><div class="sg" id="ton"></div><h3>Pfiff fürs Pferd</h3><div class="sg" id="pfi"></div><div class="br"><button id="mWeg">Nach draußen</button><button id="mHeim">Zur Zuflucht</button></div><div class="br"><button id="mVoll">Vollbild</button><button id="mTit">Name wechseln</button></div></div></div>
+  <h3>Schwierigkeit</h3><div class="sg" id="mLv"></div><h3>Umsehen</h3><div class="sg" id="emp"></div><h3>Grafik</h3><div class="sg" id="gfx"></div><h3>Ton</h3><div class="sg" id="ton"></div><h3>Pfiff fürs Pferd</h3><div class="sg" id="pfi"></div><div class="br"><button id="mWeg">Nach draußen</button><button id="mHeim">Zur Zuflucht</button></div><div class="br"><button id="mVoll">Vollbild</button><button id="mTit">Spieler oder Raum</button></div></div></div>
 <div id="pl" aria-label="Belegung"></div>
 <div id="pm" role="dialog" aria-label="Controller"><div id="ps"><header><h2>Controller</h2><button id="pX" aria-label="Schließen">✕</button></header><p id="pst"></p>
   <svg id="pv" viewBox="0 0 300 172" aria-label="Zeigt gedrückte Knöpfe"></svg><h3>Voreinstellung</h3><div class="sg" id="ppr"></div><p id="ppt"></p><h3>Knöpfe: antippen, dann am Controller drücken</h3><div class="pb" id="pbk"></div><h3>Einstellungen</h3>
@@ -328,7 +329,7 @@ body.vor #hud{display:none}
 <script src="js/feldzug.js?v=f938c137"></script>
 <script src="js/gott.js?v=f938c137"></script>
 <script src="js/spiel.js?v=02fe58d7"></script>
-<script src="js/pad.js?v=f938c137"></script>
+<script src="js/pad.js?v=0cbc4d5c"></script>
 <script src="js/zukunft-heer.js?v=9bb448bd"></script>
 <script src="js/superhelden.js?v=f938c137"></script>
 <script src="js/kraefte.js?v=f938c137"></script>
@@ -341,11 +342,11 @@ body.vor #hud{display:none}
 <script src="js/monster-kern.js?v=1a231134"></script>
 <script src="js/monster.js?v=558d50fb"></script>
 <script src="js/erzmagier.js?v=f938c137"></script>
-<script src="js/vorher.js?v=f938c137"></script>
-<script src="js/netz.js?v=f938c137"></script>
+<script src="js/vorher.js?v=8b149155"></script>
+<script src="js/netz.js?v=867ef16f"></script>
 <script src="js/offenewelt.js?v=df61c611"></script>
 <script src="js/flott.js?v=f938c137"></script>
-<script src="js/kern.js?v=3624bc47"></script>
+<script src="js/kern.js?v=0eb7b548"></script>
 <script src="js/mana.js?v=f938c137"></script>
 <script src="js/sandor.js?v=f938c137"></script>
 <script src="js/nachladen.js?v=f938c137"></script>
@@ -357,12 +358,12 @@ body.vor #hud{display:none}
 <script src="js/koop.js?v=f938c137"></script>
 <script src="js/einsturz.js?v=f938c137"></script>
 <script src="js/karte.js?v=f938c137"></script>
-<script src="js/orte.js?v=f938c137"></script>
+<script src="js/orte.js?v=f0f35ed4"></script>
 <script src="js/arena.js?v=f938c137"></script>
 <script src="js/stadtautos.js?v=f938c137"></script>
 <script src="js/reise.js?v=f938c137"></script>
 <script src="js/stufen.js?v=4b96ebf3"></script>
 <script src="js/zauberkraft.js?v=1119f6f1"></script>
-<script src="js/start.js?v=eaadbaea"></script>
+<script src="js/start.js?v=05ae3ec7"></script>
 </body>
 </html>
