@@ -100,6 +100,7 @@ owTakt=function(dt){if(!D||!P1||OW.reist)return;hofTakt(dt);if(wahl)return;
     fensterTakt(p.x,p.z)||fernTakt()||(MASKQ.length&&maskeTakt())||(NAVQ.length&&navTakt());bauTakt(FE.job?3:7);if(OW.bau===null&&OW.da&&OW.neuName!==OW.da.k){OW.neuName=OW.da.k;ortNamen(OW.da)}wegelagerer(dt)}
   else{fensterTakt(P1.p.x,P1.p.z);if(VA){const l=Math.hypot(P1.p.x,P1.p.z);if(l>178){P1.p.x*=178/l;P1.p.z*=178/l}}}
   kampfTakt(dt);truppTakt(dt);dingTakt(dt);signalTakt(dt);beutelTakt(dt);beutTakt(dt);erholTakt(dt);if(pluT>0&&(pluT-=dt)<=0)$('spP').classList.remove('on');if((kiT-=dt)<=0){kiT=1;auftragTakt();zielPruef();if(time-(OW.spZ||0)>20){OW.spZ=time;speichern()}}tagTakt(dt)};
-{const a=sim;sim=function(dt){a(dt);if(!D||!P1||laedt)return;explTakt(dt);bossTakt(dt);koopTakt(dt);totTakt(dt);leuteHud()}}
+/* Stolpert die Rechnung einmal, läuft das Zusammenspiel trotzdem weiter */
+{const a=sim;let fz=0;sim=function(dt){try{a(dt)}catch(e){CT=CT0;if(fz++<8)console.error('Bild',e)}if(!D||!P1||laedt)return;explTakt(dt);bossTakt(dt);koopTakt(dt);totTakt(dt);leuteHud()}}
 /* Zeitlupe würde euch auseinanderlaufen lassen: zu mehreren bleibt nur die rote Markierung */
 {const a=zlTakt;zlTakt=function(dt){const r=a(dt);return MP()&&!KI.an?dt:r}}

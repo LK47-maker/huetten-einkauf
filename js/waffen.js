@@ -57,7 +57,7 @@ function fuehreMann(u,dt,f,s,up,ren){if(u.b||u.liegt>0||!u.alive)return;if(u.frz
 const KOMBO={s:[{d:.5,h:.47,m:1,w:1.15,r:0,v:3.2},{d:.46,h:.5,m:1.15,w:.75,r:.55,v:5.2},{d:.74,h:.53,m:2.1,w:1.25,r:.5,v:6.4}],z:[{d:.58,h:.47,m:1,w:1.3,r:.1,v:3},{d:.54,h:.47,m:1.15,w:1.4,r:.25,v:3.8},{d:.86,h:.53,m:2.3,w:1.35,r:.8,v:6.2}]};
 function heldHieb(u,dt){const A=u.A,ko=KOMBO[A.st];if(!u.an)u.kt=Math.max(0,(u.kt||0)-dt);u.vor=Math.max(0,(u.vor||0)-dt);if(!(u.vor>0)||u.drin||u.b||u.klet||u.dreht>0||u.ruft>0||u.spann>0)return;const a=u.an;
   /* Ausklang des Schlags abkürzen, wenn schon der nächste gewünscht ist */if(a&&!(ko&&a.ich&&a.ok&&a.k<3&&a.t>.74))return;if(!a&&u.cd>0)return;
-  const k=ko?(a?a.k:u.kt>0?u.kk:0)%3:(u.kr=((u.kr??-1)+1)%A.an.length),K=ko?ko[k]:{d:.7,h:.47,m:1,w:.7,r:0,v:0};u.vor=0;let o=null,bs=9;umkreis(u.p,A.rw+2.2+K.r,u.team,(q,dx,dz,d)=>{const w=Math.abs(wrap(Math.atan2(dx,dz)-AU.y));if(w<1.15&&d+w*1.5<bs){bs=d+w*1.5;o=q}});
+  const k=ko?((a?a.k:u.kt>0?u.kk:0)||0)%3:(u.kr=((u.kr??-1)+1)%A.an.length),K=ko?ko[k]:{d:.7,h:.47,m:1,w:.7,r:0,v:0};u.vor=0;let o=null,bs=9;umkreis(u.p,A.rw+2.2+K.r,u.team,(q,dx,dz,d)=>{const w=Math.abs(wrap(Math.atan2(dx,dz)-AU.y));if(w<1.15&&d+w*1.5<bs){bs=d+w*1.5;o=q}});
   u.block=false;u.schlag(null,A.an[k]);Object.assign(u.an,{d:K.d,hit:K.h,ich:1,o,y:o?undefined:AU.y,k:ko?k+1:0,K});u.kk=(k+1)%3;u.kt=.85;
   if(!A.ross){let x=Math.sin(AU.y),z=Math.cos(AU.y),v=inp.jy<-.2||tast?K.v*.6:K.v*.35;if(o){const dx=o.p.x-u.p.x,dz=o.p.z-u.p.z,l=Math.hypot(dx,dz)||1;x=dx/l;z=dz/l;v=clamp(l-o.D.r-1.3,0,2.4)*4+(k===2?1.5:0)}u.vx+=x*v;u.vz+=z*v}
   if(k===2&&ko)SND.whoosh(null,0,260,900,.55,.4)}
