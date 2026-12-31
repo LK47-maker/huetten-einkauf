@@ -80,7 +80,7 @@ function aufstehen([x,z]){totT=0;$('tot').classList.remove('on');const alt=P1;P1
 /* nächster entdeckter Ort mit Rufturm */
 const TURMO='HSDF';function naechster(i,j){let b=sektor(...HEIM),bd=1e9;for(const k in D.ow.entd){if(D.ow.entd[k]!==1)continue;const[a,c]=k.split(',').map(Number);if(!TURMO.includes(kartT(a,c)))continue;const d=Math.hypot(a-i,c-j);if(d<bd){bd=d;b=sektor(a,c)}}return b}
 /* Erholung: wer eine Weile nichts abbekommt, heilt */
-function erholTakt(dt){const u=P1;if(!u||!u.alive)return;if(u.hp<(u.hp0??u.hp)-.01)u.ruhe=5;u.ruhe=(u.ruhe||0)-dt;if(u.ruhe<=0&&!BK.an)u.hp=Math.min(u.max,u.hp+u.max*.075*dt);u.hp0=u.hp}
+function erholTakt(dt){const u=P1;if(!u||!u.alive)return;if(u.hp<(u.hp0??u.hp)-.01)u.ruhe=7;u.ruhe=(u.ruhe||0)-dt;if(u.ruhe<=0&&!BK.an)u.hp=Math.min(u.max,u.hp+u.max*.04*dt);u.hp0=u.hp}
 
 /* ---------- Bilder ---------- */
 const LEERB='data:image/gif;base64,R0lGODlhAQABAAAAACw=';const bildVon=k=>PIC[k]||(PIC[k]=bild(k,S.team));
