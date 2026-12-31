@@ -587,7 +587,7 @@ class Maschine extends Panzer{
   constructor(k,team){super(k,team);this.body.clear();this.turret.clear();const K=this.K;Object.assign(this.D,{r:Math.min(2.6,(K.b[0]+K.b[1])/2),h:K.h,fly:0});this.cy=K.cy;this.w=0;this.boden=0;this.hoehe=K.fly?K.hoch:0;const v=this.V=MASCH.bau(this);v.kind=k;
     this.turret=v.turret;this.pivot=v.pivot;this.slide=v.slide;if(K.fly)v.altT=K.hoch;v.cx=v.cz=0;/* Drehpunkt der Waffe für die Zielrechnung */this.root.updateMatrixWorld(true);this.K={...K,tur:[0,v.pivot.getWorldPosition(new V3()).y,0]};this.halter={localToWorld:p=>{const o=v.pods&&v.pods[p.x>0?0:1]||v.muzzle;return o.getWorldPosition(p)}}}
   place(x,z,h){this.p.set(x,surfH(x,z)+this.hoehe,z);this.boden=surfH(x,z);this.h=h;this.v=0;if(this.V){this.V.heading=h;this.V.speed=0;this.V.pitch=this.V.roll=this.V.pv=this.V.rv=0;this.root.rotation.set(0,h,0);this.body.rotation.set(0,0,0);this.body.position.set(0,0,0);this.root.updateMatrixWorld(true);this.update(.001,0,0)}}
-  update(dt,thr=0,turn=0,steig){const v=this.V;if(!v)return;const P=this.p,K=this.K,x=P.x,z=P.z;this.thr=thr;this.tn=turn;
+  update(dt,thr=0,turn=0,steig){const v=this.V;if(!v)return;const P=this.p,K=this.K,x=P.x,z=P.z;this.root.rotation.x=this.root.rotation.z=0;this.thr=thr;this.tn=turn;
     this.boden=lerp(this.boden,surfH(P.x,P.z),1-Math.exp(-dt*9));
     if(K.fly){P.y-=this.boden;if(steig===undefined)steig=clamp((this.hoehe-v.altT)*.6,-1,1)}else P.y=this.boden;
     v.yawT=wrap(this.yawT);v.elevT=clamp(this.elT,v.elMin-.4,Math.max(v.elMax,.5));MASCH.tick(this,dt,thr,turn,steig);if(K.fly)P.y+=this.boden;

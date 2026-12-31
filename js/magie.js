@@ -115,10 +115,15 @@ function bodyHit(b,sp,p){if(b.hitT>0)return;b.hitT=.12;const f=clamp(sp/20,.3,1.
     targets(p,2.2+f,(o,d)=>{if(o!==b.ref){hurt(o,(12+sp*1.3)*f);if(o.alive&&!(o.k!=='auto'&&o.mg)&&sp>10)tossV(o,b.v.x*.45,4,b.v.z*.45)}});SND.burst(p.x,p.z,{v:clamp(.4*f,0,.9),f:1600,t:.6,sub:80,w:.5,r:5000});shake+=.35*f/(1+cam.position.distanceToSquared(p)*.006)}
   const r=b.ref;if((r.k==='auto'||r.root)&&sp>7)hurt(r,(sp-5)*1.9);else if(b.left<90&&sp>6&&--b.left<=0)bodyEnd(b)}
 const RM=new THREE.Matrix4();
+/* Fahrzeuge drehen sich im Fallen zurück und setzen auf den Ketten auf. b.gt = Zeit am Boden, b.lt = Zeit seit dem Loslassen */
+function pzHoch(b,dt){const tief=b.v.y<=.5&&b.c.y-surfH(b.c.x,b.c.z)<4;b.lt=(b.lt||0)+dt;T1.set(0,1,0).applyQuaternion(b.q);Q5.setFromUnitVectors(T1,UP);b.q.premultiply(Q4.identity().slerp(Q5,1-Math.exp(-dt*(tief?9:b.v.y<0?3.5:.5)))).normalize();b.w.multiplyScalar(Math.exp(-dt*(tief?7:.8)))}
+function pzAuf(b){const r=b.ref;r.mg=null;b.tot=true;T1.set(0,0,1).applyQuaternion(b.q);r.h=Math.atan2(T1.x,T1.z);r.root.rotation.set(0,r.h,0);r.body.rotation.set(0,0,0);r.body.position.set(0,0,0);r.p.set(clamp(b.c.x,-LIM,LIM),b.c.y-b.oy,clamp(b.c.z,-LIM,LIM));r.y=r.p.y;r.v=r.vy=r.pit=r.rol_=r.pv=r.rv=0;r.fresh=false;
+  if(r.V){r.V.speed=0;r.V.heading=r.h}else if(!r.alive){r.fresh=true;r.update(.001,0,0)}}
 function updBodies(dt){for(let i=BODY.length-1;i>=0;i--){const b=BODY[i],r=b.ref;if(b.tot||r.gone||(r.root&&r.mg!==b)){BODY.splice(i,1);continue}if(b.schlaf){BODY.splice(i,1);continue}CT=b.ct||CT0;b.t+=dt;b.hitT-=dt;
     if(b.held){T0.copy(b.held).sub(b.c);const d=T0.length();T0.multiplyScalar(Math.min(6,26/Math.max(1,d)));b.v.lerp(T0,1-Math.exp(-dt*8));b.w.lerp(T1.set(.3,.8,.2),dt*2)}else b.v.y-=9.8*1.35*dt;
     if(b.zug){b.v.addScaledVector(b.zug,dt);b.zug=null}
     const sp=b.v.length();if(sp>60)b.v.multiplyScalar(60/sp);b.c.addScaledVector(b.v,dt);const wl=b.w.length();if(wl>.01){Q4.setFromAxisAngle(T1.copy(b.w).multiplyScalar(1/wl),wl*dt);b.q.premultiply(Q4).normalize()}
+    const fz=r.art==='panzer';if(fz){if(b.held)b.lt=b.gt=0;else{pzHoch(b,dt);/* hängt auf einem Dach fest: das Dach gibt nach */if(b.lt>6){blast(b.c.x,b.c.y-1,b.c.z,3.6,140,.3);pzAuf(b);continue}}}
     RM.makeRotationFromQuaternion(b.q);const e=RM.elements,ey=Math.abs(e[1])*b.hd[0]+Math.abs(e[5])*b.hd[1]+Math.abs(e[9])*b.hd[2];
     if(Math.abs(b.c.x)>LIM+6){b.c.x=Math.sign(b.c.x)*(LIM+6);b.v.x*=-.3}if(Math.abs(b.c.z)>LIM+6){b.c.z=Math.sign(b.c.z)*(LIM+6);b.v.z*=-.3}
     if(sp>1.5&&!(b.held&&b.frei)){const ex=Math.min(1.6,Math.max(b.hd[0],b.hd[2]*.6));T0.copy(b.v).multiplyScalar(ex/sp).add(b.c);if(chunkAt(T0.x,T0.y,T0.z)>=0||chunkAt(b.c.x,b.c.y,b.c.z)>=0){if(sp>6){bodyHit(b,sp,T0.clone());if(b.tot)continue;b.v.multiplyScalar(b.held?.6:r.k==='fels'?.78:.5)}else{b.c.addScaledVector(b.v,-dt);b.v.x*=-.3;b.v.z*=-.3;if(!b.held)b.v.y=Math.min(0,b.v.y)}}}
@@ -126,7 +131,8 @@ function updBodies(dt){for(let i=BODY.length-1;i>=0;i--){const b=BODY[i],r=b.ref
     const g=surfH(b.c.x,b.c.z)+ey*.96;if(b.c.y<g){const vy=-b.v.y;b.c.y=lerp(b.c.y,g,Math.min(1,dt*22));if(vy>5&&sp>7){bodyHit(b,sp,T0.set(b.c.x,g-ey*.9,b.c.z).clone());if(b.tot)continue}b.v.y=vy>3?vy*.22:0;const fr=Math.exp(-dt*(r.k==='fels'?.8:3.2));b.v.x*=fr;b.v.z*=fr;
       if(r.k==='fels'){b.w.set(b.v.z,0,-b.v.x).multiplyScalar(1/r.r)}else{b.w.multiplyScalar(Math.exp(-dt*4));/* auf eine Seite legen */let bi=1,bv=0;for(let k=0;k<3;k++){const a=Math.abs(e[k*4+1])/(b.hd[k]);if(a>bv){bv=a;bi=k}}T1.set(e[bi*4],e[bi*4+1],e[bi*4+2]);if(T1.y<0)T1.negate();T2.crossVectors(T1,UP);b.w.addScaledVector(T2,dt*26)}
       if(r.k==='auto'&&sp>4&&Math.random()<.3)spark(b.c.x+R(-1,1),g-ey+.1,b.c.z+R(-1,1),b.v.x*.6+R(-2,2),R(1,3),b.v.z*.6+R(-2,2));
-      if(sp<.7&&b.w.length()<.35&&!b.held||b.t>16){if(r.k==='auto')b.schlaf=true;else if(r.k==='stein'||r.k==='fels')bodyEnd(b);else if(r.k==='baum')b.tot=true;else{const up=e[5];r.mg=null;b.tot=true;r.h=Math.atan2(e[8],e[10]);r.p.y=b.c.y-1.25;r.root.rotation.set(0,r.h,0);r.fresh=true;r.v=0;if(up<.45&&r.alive)schaden(r,60);else if(!r.alive){r.root.quaternion.copy(b.q)}}}}
+      if(fz){if(b.held)b.gt=0;else{b.gt=(b.gt||0)+dt;if(b.gt>.2&&e[5]>.96&&Math.hypot(b.v.x,b.v.z)<3||b.gt>1.1){pzAuf(b);continue}}}
+      else if(sp<.7&&b.w.length()<.35&&!b.held||b.t>16){if(r.k==='auto')b.schlaf=true;else if(r.k==='stein'||r.k==='fels')bodyEnd(b);else if(r.k==='baum')b.tot=true;}}
     if(b.held&&Math.random()<.5)gl2(b.c.x+R(-1.4,1.4),b.c.y+R(-1,1),b.c.z+R(-1.4,1.4),b.glut||[2,1,5],R(.08,.2),R(.3,.6),[R(-1,1),R(0,2),R(-1,1)]);
     bodyApply(b)}}
 

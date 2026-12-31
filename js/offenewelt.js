@@ -140,9 +140,14 @@ function zugWesen(u,dt){const s=spurPunkt(9+(u.zk>>1)*4),l=(u.zk&1?1:-1)*(7+u.D.
   if(d>2.5){u.yawT=Math.atan2(dx,dz);const h=u.p.y-groundH(u.p.x,u.p.z);u.move(dt,Math.min(1,d/6),0,u.D.fly?(h<3.5?.7:h>9?-.4:0):0,clamp(d/7,.5,17/u.D.spd+.35))}else{u.yawT=s.h;u.move(dt,0,0,0,1)}}
 function zugPanzer(u,dt){const s=spurPunkt(16+(u.zk>>1)*9),l=(u.zk&1?1:-1)*9,dx=s.x+Math.cos(s.h)*l-u.p.x,dz=s.z-Math.sin(s.h)*l-u.p.z,d=Math.hypot(dx,dz);if(d>95){u.place(s.x+Math.cos(s.h)*l,s.z-Math.sin(s.h)*l,s.h);return}
   let th=0,tn=0;if(d>5){const e=wrap(Math.atan2(dx,dz)-u.h);tn=clamp(-e*2,-1,1);th=Math.abs(e)>1.1?.15:clamp(d/12,.3,1)}u.yawT=0;if(d>22&&u.v>4){u.p.x+=Math.sin(u.h)*u.v*.35*dt;u.p.z+=Math.cos(u.h)*u.v*.35*dt}u.update(dt,th,tn);rammt(u,dt);spur(u);u.sp=Math.abs(u.v)}
-/* Fahrzeug im Feldgefecht */
-function botFeld(u,dt){const b=u.bot||(u.bot={d:0});if((b.d-=dt)<=0){b.d=R(1.2,2.2);let t=null,bs=115;for(const o of units){if(o.team===u.team||!o.alive||o.weg||o.schlaf||o.tarn>0)continue;const d=o.p.distanceTo(u.p)*(o.D.big?.6:1);if(d<bs&&d>7){bs=d;t=o}}b.o=t;const q=u.team===S.team?ICH.p:P1.p;b.wx=q.x+R(-22,22);b.wz=q.z+R(-22,22)}
-  const T=b.o&&b.o.alive?cen(b.o,new V3()):null,dx=b.wx-u.p.x,dz=b.wz-u.p.z,d=Math.hypot(dx,dz);let th=0,tn=0;if(d>14){const e=wrap(Math.atan2(dx,dz)-u.h);tn=clamp(-e*1.8,-1,1);th=Math.abs(e)>1?.1:.6}const A=AMMO[u.K.ammo[0]];if(T){richte(u,A,T);u.yawT=u.wantYaw;u.cd2=(u.cd2??1.5)-dt;if(u.cd2<=0&&Math.abs(wrap(u.yawT-u.yaw))<.06){CT=u.ct;schiess(u,u.K.ammo[0],T);u.cd2=A.auto?.13:A.t*R(1.6,2.6)}}u.update(dt,th,tn);rammt(u,dt);spur(u);u.sp=Math.abs(u.v)}
+/* Fahrzeug im Feldgefecht: sucht sich Ziele mit freier Schussbahn. Steht ein Haus dazwischen, fährt es näher heran und schießt sich nach ein paar Sekunden den Weg frei */
+function botFeld(u,dt){const b=u.bot||(u.bot={d:0}),A=AMMO[u.K.ammo[0]],weit=A.flame?25:A.strahl?80:95;
+  if((b.d-=dt)<=0){b.d=R(1,1.8);const L=[];for(const o of units){if(o.team===u.team||!o.alive||o.weg||o.schlaf||o.tarn>0)continue;const d=o.p.distanceTo(u.p)*(o.D.big?.6:1);if(d<115&&d>(A.flame?2:5))L.push([d,o])}L.sort((p,q)=>p[0]-q[0]);let t=null;for(let i=0;i<L.length&&i<6;i++)if(pzFrei(u,A,cen(L[i][1],T1))){t=L[i][1];break}b.o=t||(L[0]?L[0][1]:null);b.frei=!!t;
+    const q=b.o&&(A.flame||!t)?b.o.p:u.team===S.team?ICH.p:P1.p,s=A.flame?9:t?22:12;b.wx=q.x+R(-s,s);b.wz=q.z+R(-s,s)}
+  const T=b.o&&b.o.alive&&!b.o.weg?pzVor(u,A,b.o,b.T||(b.T=new V3())):null,dx=b.wx-u.p.x,dz=b.wz-u.p.z,d=Math.hypot(dx,dz);let th=0,tn=0;if(d>(A.flame?7:14)){const e=wrap(Math.atan2(dx,dz)-u.h);tn=clamp(-e*1.8,-1,1);th=Math.abs(e)>1?.1:.6}
+  if(T){const l=richte(u,A,T);u.yawT=u.wantYaw;u.cd2=(u.cd2??1.5)-dt;if((b.ft=(b.ft||0)-dt)<=0){b.ft=.25;b.frei=pzFrei(u,A,T)}b.zu=b.frei?0:(b.zu||0)+dt;
+    if(u.cd2<=0&&l<weit&&(b.frei||b.zu>5&&!A.flame)&&Math.abs(wrap(u.yawT-u.yaw))<.06){CT=u.ct;schiess(u,u.K.ammo[0],T.clone());u.cd2=A.auto?.13:A.t*R(1.6,2.6);if(!A.auto)b.zu=Math.min(b.zu,3);/* Laserflak: kurze Salven, dazwischen Zeit zum Ausweichen */if(A.auto&&A.fx&&!A.coax){u.dm_=.5;if((b.sa=(b.sa||0)+1)>=9){b.sa=0;u.cd2=R(1.5,2.2)}}}}
+  u.update(dt,th,tn);rammt(u,dt);spur(u);u.sp=Math.abs(u.v)}
 
 /* ---------- Einhängen in die Schlacht-Dateien ---------- */
 const owAn=()=>OW.feld||!!OW.gruft,marsch=u=>u.zug&&!OW.kampf&&!OW.sieg&&BEF.art!=='halten';

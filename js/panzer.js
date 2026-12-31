@@ -114,7 +114,7 @@ class Unit{
     a/=W*2;const ps=-sz/szz,rs=(sl-sr)/W/(2*c.x);
     if(this.fresh){this.y=a;this.pit=Math.atan(ps);this.rol_=Math.atan(rs);this.fresh=false}
     const acc=(this.v-v0)/Math.max(dt,.004);this.vy+=((a-this.y)*95-this.vy*13)*dt;this.y+=this.vy*dt;this.pv+=((Math.atan(ps)-this.pit)*75-this.pv*7.5-acc*.32)*dt;this.pit+=this.pv*dt;this.rv+=((Math.atan(rs)-this.rol_)*75-this.rv*7.5-om*this.v*.12)*dt;this.rol_+=this.rv*dt;this.pit=clamp(this.pit,-.75,.75);this.rol_=clamp(this.rol_,-.6,.6);
-    P.y=this.y+(K.sw&&this.alive?.5+Math.sin(time*2.1+this.id)*.07:0);this.root.rotation.y=this.h;this.body.rotation.set(this.pit,0,this.rol_);
+    P.y=this.y+(K.sw&&this.alive?.5+Math.sin(time*2.1+this.id)*.07:0);this.root.rotation.set(0,this.h,0);this.body.rotation.set(this.pit,0,this.rol_);if(!(this.kipp>time))this.body.position.set(0,0,0);
     for(let s=0;s<2;s++)for(let i=0;i<W;i++){const lx=(s?-1:1)*c.x,pl=this.y-Math.tan(this.pit)*c.z[i]+Math.tan(this.rol_)*lx;const w=clamp(gh[s*W+i]-pl,-.13,.17);this.wo[s*W+i]=lerp(this.wo[s*W+i],w,1-Math.exp(-dt*22))}
     this.yaw=wrap(this.yaw+clamp(wrap(this.yawT-this.yaw),-K.tr*dt,K.tr*dt));this.el+=clamp(clamp(this.elT,K.el[0],K.el[1])-this.el,-.75*dt,.75*dt);this.turret.rotation.y=this.yaw;
     this.rec=Math.max(0,this.rec-dt*1.5);const r=this.rec;this.slide.position.z=-(r>.82?(1-r)/.18:Math.pow(r/.82,1.6))*(K.recL||.42)*(this.recK||0);this.pivot.rotation.x=-this.el;if(this.spin)this.spin.rotation.y+=dt*3.4;
