@@ -13,7 +13,7 @@ let PK=PDEF();try{const s=JSON.parse(localStorage.getItem('kronensplitter-pad')|
   /* Neue Tasten: Reittier teilt sich die Taste mit dem Zielen, der Wechsel nimmt Kreuz rechts oder die nächste freie */if(s.b.pferd===undefined)PK.b.pferd=PK.b.lock;if(s.b.tausch===undefined){const V=Object.entries(PK.b).filter(e=>e[0]!=='tausch').map(e=>e[1]);PK.b.tausch=[15,8,17,14,13].find(i=>!V.includes(i))??16}
   if(alt||s.b.tausch===undefined){try{localStorage.setItem('kronensplitter-pad',JSON.stringify(PK))}catch(e){}}}}catch(e){}
 const pkSave=()=>{try{localStorage.setItem('kronensplitter-pad',JSON.stringify(PK))}catch(e){}};
-const GP={g:null,idx:-1,prev:{},cur:{},da:false,zu:false,block:false,cap:null,x:0,y:0,ax:0,ay:0,up:0,run:false,sp:[0,0,0,0],lock:null,flick:false,gk:null,el:null,sig:'',nav:'',nd:'',nt:0,nn:0,used:0,vt:0,at:0,rE:0,rS:0,wl:null};
+const GP={g:null,idx:-1,prev:{},cur:{},da:false,zu:false,block:false,cap:null,x:0,y:0,ax:0,ay:0,up:0,run:false,sp:[0,0,0,0],lock:null,flick:false,gk:null,el:null,sig:'',nav:'',nd:'',nt:0,nn:0,used:0,vt:0,at:0,rE:0,rS:0,wl:null,kn:0,zT:-1e9};
 
 /* Knopfzeichen wie auf dem Controller */
 const PSY=[['#7db4ff','M4 4l10 10M14 4L4 14'],['#ff7a72','M9 3.200a5.800 5.800 0 1 0 .01 0z'],['#f09ad6','M4 4h10v10H4z'],['#4fe0a4','M9 3.200L15 14H3z']],PPF=['M9 15V4M4.500 8.500L9 4l4.500 4.500','M9 3v11M4.500 9.500L9 14l4.500-4.500','M15 9H4M8.500 4.500L4 9l4.500 4.500','M3 9h11M9.500 4.500L14 9l-4.500 4.500'];
@@ -64,7 +64,7 @@ let wT=0;function fZug(id,d,n){const c=GP.el;if(!c)return fokus(fErst(id));if(c.
   if(!b)return;const auf=v&&b.parentElement!==c.parentElement&&b.closest('.kr,.sg')?b.parentElement.querySelector('.on'):null;fokus(auf||b);SND.click();}
 function fBereich(id,d){const L=[];for(const e of fList(id)){if(e.closest('header'))continue;const p=e.closest('.kr,.zs,.sg,.pb,.br')||e;if(!L.some(q=>q[0]===p))L.push([p,p.querySelector?.('.on')||e])}const i=L.findIndex(q=>q[0]===GP.el||q[0].contains(GP.el));fokus(L[clamp(i+d,0,L.length-1)][1]);SND.click()}
 function padMenue(id,ed,dt){if(GP.nav!==id){GP.nav=id;GP.block=true;GP.nd='';fokus(GP.zur&&GP.zur.offsetParent&&$(id).contains(GP.zur)?GP.zur:fErst(id));if(id!=='pm')GP.zur=null}if(GP.block){if(padIrg())return;GP.block=false}
-  if(!GP.el||!GP.el.isConnected||!GP.el.offsetParent){const s=GP.sig;GP.el=null;fokus(fList(id).find(e=>fSig(e)===s)||fErst(id))}if(!GP.el.classList.contains('gf'))GP.el.classList.add('gf');
+  if(!GP.el||!GP.el.isConnected||!GP.el.offsetParent||GP.el.disabled){const s=GP.sig;GP.el=null;fokus(fList(id).find(e=>fSig(e)===s)||fErst(id))}if(!GP.el.classList.contains('gf'))GP.el.classList.add('gf');
   const[x,y]=padStick(0),n=performance.now(),d=padWert(12)||y<-.55?'u':padWert(13)||y>.55?'d':padWert(14)||x<-.55?'l':padWert(15)||x>.55?'r':'';if(d!==GP.nd){GP.nd=d;GP.nt=n+360;GP.nn=0;if(d)fZug(id,d,0)}else if(d&&n>GP.nt){GP.nt=n+95;fZug(id,d,++GP.nn)}
   {const s=padStick(2)[1];if(s)$(id==='pm'?'ps':id==='ende'?'eb':id==='blatt'?'bI':'sheet').scrollTop+=s*900*dt;if(ed(4))return fBereich(id,-1);if(ed(5))return fBereich(id,1)}
   if(ed(0)){const e=GP.el;SND.init();GP.block=true;if(e.type==='range')return;e.click();}
@@ -74,18 +74,23 @@ function padMenue(id,ed,dt){if(GP.nav!==id){GP.nav=id;GP.block=true;GP.nd='';fok
 
 /* Ziel erfassen */
 const zT=new V3(),zWi=o=>{cen(o,zT);const dx=zT.x-cam.position.x,dy=zT.y-cam.position.y,dz=zT.z-cam.position.z,h=Math.hypot(dx,dz);return[wrap(Math.atan2(dx,dz)-AU.y),Math.atan2(dy,h)+.12*(1-ADS.k)-AU.e,Math.hypot(zT.x-P1.p.x,zT.z-P1.p.z)]};
-function zSuch(side,max=.62){let b=null,bs=1e9;for(const o of units.filter(u=>u.foe)){if(!o.alive||o===GP.lock)continue;const[a,e,d]=zWi(o);if(d>110||d<1.5||(side&&-a*side<.02))continue;const n=Math.hypot(a,e*.6);if(n>(side?1.3:max))continue;const s=n+d*.004;if(s<bs){bs=s;b=o}}return b}
+/* Der Controller wird vor dem Spielbild gelesen, da gilt noch kein Zauberer: ohne P1.ct zählte auch der Mitspieler als Gegner */
+function zSuch(side,max=.62){let b=null,bs=1e9;for(const o of mit(P1.ct,()=>units.filter(u=>u.foe&&u!==P1))){if(!o.alive||o===GP.lock)continue;const[a,e,d]=zWi(o);if(d>110||d<1.5||(side&&-a*side<.02))continue;const n=Math.hypot(a,e*.6);if(n>(side?1.3:max))continue;const s=n+d*.004;if(s<bs){bs=s;b=o}}return b}
 function zFest(){if(GP.lock){GP.lock=null;SND.ton(420,380,.07,.05);return}const o=zSuch(0);if(o){GP.lock=o;GP.flick=true;SND.ton(700,900,.08,.06);rumble(.1,.4,60)}else{AU.y=P1.h;AU.e=-.05}}
-function zFolge(dt,sx){const o=GP.lock;if(!o.alive||o.gone){GP.lock=PK.ass?zSuch(0,.5):null;return}if(Math.abs(sx)<.35)GP.flick=false;else if(!GP.flick&&Math.abs(sx)>.7){GP.flick=true;const n=zSuch(Math.sign(sx));if(n){GP.lock=n;SND.ton(760,760,.05,.05)}return}
+function zFolge(dt,sx){const o=GP.lock;if(!o.alive||o.gone||o.weg||o.team===P1.team){GP.lock=PK.ass?zSuch(0,.5):null;return}if(Math.abs(sx)<.35)GP.flick=false;else if(!GP.flick&&Math.abs(sx)>.7){GP.flick=true;const n=zSuch(Math.sign(sx));if(n){GP.lock=n;SND.ton(760,760,.05,.05)}return}
   const[a,e,d]=zWi(o);if(d>130){GP.lock=null;return}if(d<2.5)return;const k=1-Math.exp(-dt*11);AU.y=wrap(AU.y+a*k);AU.e=clamp(AU.e+e*k,-1.2,1.15)}
 
 /* Alles loslassen, wenn ein Menü aufgeht, das Wesen wechselt oder die Verbindung abreißt */
 function padLos(){GP.rT=GP.kT=0;for(let i=0;i<4;i++){if(GP.sp[i]===2)slotAus(i,true);GP.sp[i]=0};padLass();GP.x=GP.y=GP.ax=GP.ay=GP.up=0;GP.run=false;GP.lock=null;$('x').classList.remove('fest')}
 const KAM=[[.7,'nah'],[1,'normal'],[1.45,'weiter weg'],[2.1,'weit weg']];
 function padPoll(dt){let L=[];try{L=[...(navigator.getGamepads?.()||[])]}catch(e){GP.zu=true}
-  const ok=q=>q&&q.connected&&(q.buttons.length>5||q.axes.length>3),akt=q=>ok(q)&&q.buttons.some(b=>b.pressed),raw=L.find(q=>akt(q)&&q.index===GP.idx)||L.find(akt)||L.find(q=>ok(q)&&q.index===GP.idx)||L.find(ok)||null,g=GP.g=raw?padNorm(raw):null;
+  const ok=q=>q&&q.connected&&(q.buttons.length>5||q.axes.length>3),akt=q=>ok(q)&&q.buttons.some(b=>b.pressed),jetzt=performance.now(),mein=L.find(q=>ok(q)&&q.index===GP.idx),neu=L.find(q=>q!==mein&&akt(q)),
+    /* Zwei Controller an einem Gerät: wer spielt, behält die Steuerung. Erst nach 30 Sekunden Ruhe darf der andere übernehmen */
+    fest=!!mein&&GP.kn>0&&jetzt-GP.used<30000,raw=mein&&(akt(mein)||fest||!neu)?mein:neu||L.find(ok)||null,g=GP.g=raw?padNorm(raw):null;
   if(!g){if(GP.da){const u=inp.pad;GP.da=false;GP.cap=null;GP.nav='';if(P1)padLos();padUI(false);padSt();if(u&&!pausiert()){toast('Controller getrennt',2.4);padSt()}}return}
-  if(!GP.da||GP.idx!==g.index){GP.da=true;GP.idx=g.index;GP.prev={};GP.block=true;padSt();if(!wahl)toast('Controller verbunden',1.6)}
+  if(fest&&neu&&!akt(mein)&&!wahl&&jetzt-GP.zT>60000){GP.zT=jetzt;toast('Zweiter Controller: bitte mit dem anderen Handy koppeln',3)}
+  if(akt(raw))GP.kn=jetzt;
+  if(!GP.da||GP.idx!==g.index){if(GP.da&&P1)padLos();GP.kn=akt(raw)?jetzt:0;GP.da=true;GP.idx=g.index;GP.prev={};GP.block=true;padSt();if(!wahl)toast('Controller verbunden',1.6)}
   const prev=GP.prev,cur={};for(let i=0;i<g.buttons.length;i++)cur[i]=padWert(i);const ed=n=>!!cur[n]&&!prev[n];GP.prev=cur;
   const li=PK.sw?2:0,[mx,my]=padStick(li),[sx,sy]=padStick(2-li);if(mx||my||sx||sy||padIrg()){GP.used=performance.now();if(!inp.pad)padUI(true)}
   if($('pm').classList.contains('on'))padBild();if(GP.cap)return padFang();if(!P1&&!wahl)return;

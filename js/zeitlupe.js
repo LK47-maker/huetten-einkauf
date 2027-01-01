@@ -1,11 +1,15 @@
 /* ========== Zeitlupe: beide Sticks drücken (L3 + R3), Taste T oder der Uhr-Knopf ==========
    Alles läuft langsamer, Gegner noch einmal deutlich langsamer als du. Lebende Gegner leuchten rot,
    auch durch Mauern: Eine Maske zeichnet nur sie, die Nachbearbeitung (effekte.js) färbt danach ein. */
-const ZL={an:false,k:0,v:1,r:9,endlos:false,ph:'',herz:0,kill:0,druck:{10:0,11:0},f:null,fA:null,q:-1};
+const ZL={an:false,k:0,v:1,r:9,endlos:false,ph:'',herz:0,kill:0,druck:{10:0,11:0},f:null,fA:null,q:-1,zu:false,kf:0};
 const ZL_DAUER=8,ZL_LADEN=18,ZL_WELT=.42,ZL_FEIND=.42;      // Sekunden voll, Sekunden zum Laden, Tempo der Welt, Gegner zusätzlich
 const zlGut=()=>!!P1&&P1.alive&&!wahl&&(phase==='kampf'||phase==='heim');
 /* Faktor je Seite, zk() in zukunft-heer.js rechnet ihn mit ein */
-const zlSeite=t=>ZL.k>0&&P1&&t!==P1.team?lerp(1,ZL_FEIND,ZL.k):1;
+/* Ist ein Mitspieler in der Nähe (ZL.zu), bleiben alle Spieler gleich schnell und nur die Gegner werden langsam, egal wer drückt und
+   auf welchem Gerät sie gerechnet werden. ZL.kf = Zeitlupe, die ein Mitspieler ausgelöst hat. */
+const zlSeite=t=>{const k=Math.max(ZL.k,ZL.kf);return k>0&&P1&&t!==P1.team&&!(ZL.zu&&t!==FT())?lerp(1,ZL.zu?ZL_WELT:ZL_FEIND,k):1};
+function zlMit(dt){let zu=false,an=null;if(MP())for(const v of KO.av.values())if(v.u&&v.u.alive){zu=true;if(v.f&512)an=v}
+  if(an&&!ZL.fr&&!ZL.an)toast(SPIELER[an.nr].n+': Zeitlupe',1);ZL.fr=!!an;ZL.zu=zu;ZL.kf=clamp(ZL.kf+(an?dt/.16:-dt/.32),0,1)}
 
 function zlTon(an){const A=SND.ac;if(!A||!SND.g)return;if(ZL.fA!==A){const f=ZL.f=A.createBiquadFilter();ZL.fA=A;f.type='lowpass';f.frequency.value=20000;f.Q.value=.7;SND.g.disconnect();SND.g.connect(f);f.connect(SND.out)}
   const f=ZL.f.frequency,t=A.currentTime;f.cancelScheduledValues(t);f.setTargetAtTime(an?900:20000,t,an?.1:.18)}
@@ -14,13 +18,13 @@ function zlAus(hart){if(ZL.an){zlTon(false);if(!hart){SND.ton(90,480,.4,.07,'saw
 function zlSchalten(){if(ZL.an)return zlAus();if(!zlGut())return;if(!ZL.endlos&&ZL.v<.25){SND.init();SND.ton(200,170,.07,.05);toast('Zeitlupe lädt noch',1);return}zlAn()}
 
 /* Einmal je Bild mit echter Zeit, zurück kommt die Spielzeit */
-function zlTakt(dt){if(ZL.ph!==phase){ZL.ph=phase;zlAus(true);ZL.v=1}if(ZL.an&&!zlGut())zlAus();
+function zlTakt(dt){zlMit(dt);if(ZL.ph!==phase){ZL.ph=phase;zlAus(true);ZL.v=1}if(ZL.an&&!zlGut())zlAus();
   if(ZL.an){if(!ZL.endlos){ZL.v-=dt/ZL_DAUER;if(S.kills>ZL.kill)ZL.v=Math.min(1,ZL.v+.06*(S.kills-ZL.kill));ZL.kill=S.kills;if(ZL.v<=0){ZL.v=0;zlAus()}}
     if((ZL.herz-=dt)<=0){ZL.herz=.95;SND.burst(null,0,{v:.32,f:170,t:.22,sub:54});setTimeout(()=>ZL.an&&!paused&&SND.burst(null,0,{v:.22,f:150,t:.2,sub:48}),190)}}
   else ZL.v=Math.min(1,ZL.v+dt/ZL_LADEN);
   ZL.k=clamp(ZL.k+(ZL.an?dt/.16:-dt/.32),0,1);ZL.r+=dt*4.2;
   const q=Math.round(ZL.v*50)+(ZL.an?100:0);if(q!==ZL.q){ZL.q=q;const b=$('bZl');b.style.setProperty('--p',ZL.v*100+'%');b.classList.toggle('an',ZL.an);b.classList.toggle('leer',!ZL.endlos&&!ZL.an&&ZL.v<.25)}
-  return dt*lerp(1,ZL_WELT,ZL.k)}
+  return ZL.zu?dt:dt*lerp(1,ZL_WELT,ZL.k)}
 
 /* L3 und R3 haben schon eigene Aufgaben (Rennen, Ziel erfassen). Ein einzelner Druck wartet deshalb
    einen Wimpernschlag, ob der zweite Stick dazukommt. */
