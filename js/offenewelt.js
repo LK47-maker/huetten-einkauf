@@ -100,7 +100,7 @@ function truppTakt(dt){if((trT_-=dt)>0)return;trT_=.25;const p=ich().p;for(let i
     if(!L.length){g.tot=true;TRUPPS.splice(i,1);if(g.sieg)g.sieg(g);continue}
     if(!g.wach){if(g.L_!==undefined&&L.length<g.L_||L.some(wundNeu))wecke(g);g.L_=L.length;if(sichtet(g,L))wecke(g);
       if(g.ziel){/* unterwegs */const z=g.ziel,dx=z.x-g.x,dz=z.z-g.z,q=Math.hypot(dx,dz);if(q>3){const v=2.6*.25;g.x+=dx/q*v;g.z+=dz/q*v;for(const u of g.U)if(u.platz){u.platz.x+=dx/q*v;u.platz.z+=dz/q*v;u.platz.h=Math.atan2(dx,dz)}}else if(g.weiter)g.weiter(g)}}
-    else if(!OW.gruft&&!spielerNah(L,150,1)&&!OW.sieg){if(g.sieg&&!g.ziel){/* abgehängt: zurück auf ihren Platz, der Ort bleibt lösbar */g.wach=false;g.L_=undefined;for(const u of L){u.p.x=u.platz.x;u.p.z=u.platz.z;u.p.y=surfH(u.p.x,u.p.z);u.vx=u.vz=u.sp=0;u.hp=u.max;u.schlaf=1;u.wach=0;if(u.bot)u.bot.o=null}}else{for(const u of L)weg(u);g.U.length=0;g.sieg=null}}}}
+    else if(!OW.gruft&&!spielerNah(L,150,1)&&!OW.sieg){if(!L[0].arena){/* abgehängt: sie laufen nach Hause, siehe jagd.js */aufgeben(g,L,151);continue}if(g.sieg&&!g.ziel){/* Arena: zurück auf ihren Platz, der Ort bleibt lösbar */g.wach=false;g.L_=undefined;for(const u of L){u.p.x=u.platz.x;u.p.z=u.platz.z;u.p.y=surfH(u.p.x,u.p.z);u.vx=u.vz=u.sp=0;u.hp=u.max;u.schlaf=1;u.wach=0;if(u.bot)u.bot.o=null}}else{for(const u of L)weg(u);g.U.length=0;g.sieg=null}}}}
 
 /* ---------- Statisten: Leute in Dörfern und Städten, Wachen auf eigenen Burgen ---------- */
 function statist(typ,x,z,h,y,o={}){const u=neuM(typ,S.team,x,z,h,1);if(y!==undefined)u.p.y=y;u.npc=1;u.weg=true;u.schutz=1e9;u.platz={x,z,h};u.fest=y!==undefined;Object.assign(u,o);return u}
