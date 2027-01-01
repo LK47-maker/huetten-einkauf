@@ -243,7 +243,7 @@ body.vor #hud{display:none}
 .figg .nz img{filter:grayscale(.85) brightness(.62)}.figg em{position:absolute;right:4px;top:4px;display:inline-flex;gap:3px;align-items:center;padding:3px 7px;border-radius:9px;background:var(--rand);color:var(--gelb);font:400 13px/1 var(--dick);font-style:normal}.figg em .spl{width:11px;height:11px}.figg .an{border-color:var(--f);box-shadow:0 0 0 2px var(--f)}.figg .wahl{outline:3px solid var(--gelb);outline-offset:1px}.figg.gesp .nz img{filter:grayscale(1) brightness(.42)}
 /* Mitspieler */
 .lz{display:flex;align-items:center;gap:10px;margin:9px 0;padding:10px 12px;border-radius:14px;background:var(--bg2);border:3px solid var(--rand);border-left:9px solid var(--f)}.lz>div:first-child{flex:1}.lz b{display:block;font:400 21px/1.1 var(--dick);color:var(--f)}.lz span{font-size:13.5px;color:var(--dim);line-height:1.25;display:block}.lz.aus{opacity:.55}.lb{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.lb button{min-height:46px;padding:0 13px;border-radius:12px;background:#7a1e1a;border:3px solid var(--rand);box-shadow:0 3px 0 var(--rand);font:400 15px/1 var(--dick)}.lb button+button{background:var(--bg)}.lt_{font-size:14.5px;line-height:1.35;color:var(--dim);margin:4px 2px 10px}
-#wkr button.mit_ svg{fill:var(--f)}#wkr button.mit_{z-index:4}
+#wkr button.mit_ svg{fill:var(--f)}#wkr button.mit_{z-index:4}#wkr>button.mk_m,#wkr>button.mk_m.an{border-radius:50%;border:3px solid #fff;background:var(--f);z-index:5}#wkr button.mk_m svg{fill:var(--rand);stroke:var(--rand);stroke-width:1}#wkr>.mk_z svg{fill:color-mix(in srgb,var(--f) 45%,transparent)}#wkr>.mk_z,#wkr>.mk_r{background:rgba(23,21,35,.7)}#wkr>.mit_ span{color:var(--f)}#wkr[data-st]>.mk_m span{display:block}#wkr[data-st="0"]>.mit_{width:28px;height:28px;margin:-14px;border-radius:9px}#wkr[data-st="0"]>.mk_m{border-radius:50%}#wkr[data-st="0"]>.mit_ svg{width:17px;height:17px}
 #mK_{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 2px}#mK_ button{min-height:62px;border-radius:14px;background:var(--bg2);border:3px solid var(--rand);box-shadow:0 3px 0 var(--rand);font:400 17px/1 var(--dick)}
 .pad :is(#joy,#bUp,#bDn,#bAim,#bRo,#wn,#bZl){display:none!important}.pad #lt{bottom:calc(20px + var(--sb))}.pad #sp em{display:block}
 @media(max-height:520px){#leute{top:calc(64px + var(--st))}.lt_p{padding:2px 7px 3px}#gross{top:12%}.welt #rk{bottom:calc(18px + var(--sb))!important;right:calc(262px + var(--sr))!important}.welt #wn{top:calc(118px + var(--st))}#titel .wer button{min-height:66px}#titel h1{font-size:clamp(40px,11vw,84px)}#titel p{margin-top:8px;font-size:14px}.figk .fb img{min-height:96px}#bb{height:96%}#toast{top:20%}}
@@ -314,11 +314,11 @@ body.vor #hud{display:none}
 <script src="js/panzer.js?v=9d2edf28"></script>
 <script src="js/modell.js?v=f938c137"></script>
 <script src="js/pferd.js?v=f938c137"></script>
-<script src="js/heer.js?v=f938c137"></script>
+<script src="js/heer.js?v=fcac44b1"></script>
 <script src="js/helden.js?v=f938c137"></script>
 <script src="js/magie.js?v=0a48f5a6"></script>
 <script src="js/figuren.js?v=f938c137"></script>
-<script src="js/waffen.js?v=2181d39e"></script>
+<script src="js/waffen.js?v=5cf89555"></script>
 <script src="js/reiten.js?v=f938c137"></script>
 <script src="js/wirkung.js?v=f938c137"></script>
 <script src="js/daten.js?v=f938c137"></script>
@@ -339,12 +339,12 @@ body.vor #hud{display:none}
 <script src="js/helden2.js?v=f938c137"></script>
 <script src="js/zauberwesen.js?v=f938c137"></script>
 <script src="js/maschinen.js?v=3af6d3d8"></script>
-<script src="js/monster-kern.js?v=1a231134"></script>
+<script src="js/monster-kern.js?v=7c118f78"></script>
 <script src="js/monster.js?v=558d50fb"></script>
 <script src="js/erzmagier.js?v=f938c137"></script>
 <script src="js/vorher.js?v=8b149155"></script>
 <script src="js/netz.js?v=867ef16f"></script>
-<script src="js/offenewelt.js?v=df61c611"></script>
+<script src="js/offenewelt.js?v=1ea53095"></script>
 <script src="js/flott.js?v=f938c137"></script>
 <script src="js/kern.js?v=0eb7b548"></script>
 <script src="js/mana.js?v=f938c137"></script>
@@ -352,18 +352,20 @@ body.vor #hud{display:none}
 <script src="js/nachladen.js?v=f938c137"></script>
 <script src="js/verstecke.js?v=f938c137"></script>
 <script src="js/verstecke2.js?v=f938c137"></script>
-<script src="js/duell.js?v=f938c137"></script>
+<script src="js/duell.js?v=cebcb7a2"></script>
 <script src="js/boss.js?v=f938c137"></script>
 <script src="js/boss-orte.js?v=f938c137"></script>
-<script src="js/koop.js?v=2df09bf4"></script>
+<script src="js/koop.js?v=f3dee338"></script>
 <script src="js/einsturz.js?v=f938c137"></script>
 <script src="js/karte.js?v=f938c137"></script>
-<script src="js/orte.js?v=f0f35ed4"></script>
+<script src="js/orte.js?v=436662b0"></script>
 <script src="js/arena.js?v=f938c137"></script>
 <script src="js/stadtautos.js?v=f938c137"></script>
 <script src="js/reise.js?v=f938c137"></script>
 <script src="js/stufen.js?v=4b96ebf3"></script>
 <script src="js/zauberkraft.js?v=1119f6f1"></script>
+<script src="js/jagd.js?v=92c295ed"></script>
+<script src="js/mitkarte.js?v=a2f8107a"></script>
 <script src="js/start.js?v=05ae3ec7"></script>
 </body>
 </html>

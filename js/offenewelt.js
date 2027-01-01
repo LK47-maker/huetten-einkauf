@@ -93,12 +93,12 @@ function* stadtInnen(s){for(const[x,z,r,f]of[[-6,3,1,0],[6,5,3,1],[-6,-3,1,1],[6
 const TRUPPS=[];
 function trupp(o){const g=Object.assign({n:'Räuber',lv:1,sicht:42,h:0,U:[],wach:false,tot:false,t:0,sp:1.7},o),n=g.L.length,sp=Math.max(1,Math.ceil(Math.sqrt(n)*1.35));g.L.forEach((k,i)=>{const c=i%sp,r=i/sp|0,x0=(c-(Math.min(sp,n-r*sp)-1)/2)*g.sp,z0=-r*g.sp,s=Math.sin(g.h),q=Math.cos(g.h);let x=g.x+x0*q+z0*s+R(-.3,.3),z=g.z-x0*s+z0*q+R(-.3,.3);if(g.rund){const a=i/n*TAU+R(-.2,.2),d=g.rund+R(-1,1);x=g.x+Math.sin(a)*d;z=g.z+Math.cos(a)*d}
     let u;if(BE[k]){u=heldHin(k,FT(),x,z,Math.max(1,g.lv));u.hp=u.max=u.max*(g.zaeh||1)}else{u=neuM(k,FT(),x,z,g.rund?Math.atan2(g.x-x,g.z-z):g.h,g.lv);einw(u);u.wach=0;if(g.gr){u.gr*=g.gr;u.sz=g.gr;u.D={...u.D,r:u.D.r*g.gr,h:u.D.h*g.gr};u.hp=u.max=u.max*(g.zaeh||1);u.A={...u.A,dmg:u.A.dmg*1.5,rw:u.A.rw*g.gr}}}u.platz={x,z,h:u.h};u.schlaf=1;u.g=g;if(g.name)u.bname=g.name;g.U.push(u)});TRUPPS.push(g);return g}
-function wecke(g){if(g.wach||g.tot)return;g.wach=true;for(const u of g.U){u.schlaf=0;u.wach=1e5;u.lauf=true;u.tk=R(0,.4)}if(g.ruf)toast(g.ruf,1.8);SND.horn(1);if(g.beiWach)g.beiWach(g)}
+function wecke(g){if(g.wach||g.tot)return;g.wach=true;g.mt=g.ft=0;g.hpA=g.dA=undefined;for(const u of g.U){u.schlaf=0;u.heim=0;u.hpS=undefined;u.wach=1e5;u.lauf=true;u.tk=R(0,.4)}if(g.ruf)toast(g.ruf,1.8);SND.horn(1);if(g.beiWach)g.beiWach(g)}
 let trT_=0;/* ist ein Spieler, hier oder zugeschaltet, nah genug? */
 function spielerNah(L,r,egal){const T=[];if(P1&&(egal||P1.alive&&!(P1.tarn>0)))T.push(P1.p);for(const v of KO.av.values())if(v.u&&v.u.alive&&(egal||!(v.u.tarn>0)))T.push(v.u.p);for(const u of L)for(const p of T)if((u.p.x-p.x)**2+(u.p.z-p.z)**2<r*r)return true;return false}
 function truppTakt(dt){if((trT_-=dt)>0)return;trT_=.25;const p=ich().p;for(let i=TRUPPS.length-1;i>=0;i--){const g=TRUPPS[i],L=g.U.filter(u=>u.alive&&!u.weg);
     if(!L.length){g.tot=true;TRUPPS.splice(i,1);if(g.sieg)g.sieg(g);continue}
-    if(!g.wach){if(g.L_!==undefined&&L.length<g.L_||L.some(u=>u.hp<u.max*.995))wecke(g);g.L_=L.length;if(spielerNah(L,g.sicht))wecke(g);
+    if(!g.wach){if(g.L_!==undefined&&L.length<g.L_||L.some(wundNeu))wecke(g);g.L_=L.length;if(sichtet(g,L))wecke(g);
       if(g.ziel){/* unterwegs */const z=g.ziel,dx=z.x-g.x,dz=z.z-g.z,q=Math.hypot(dx,dz);if(q>3){const v=2.6*.25;g.x+=dx/q*v;g.z+=dz/q*v;for(const u of g.U)if(u.platz){u.platz.x+=dx/q*v;u.platz.z+=dz/q*v;u.platz.h=Math.atan2(dx,dz)}}else if(g.weiter)g.weiter(g)}}
     else if(!OW.gruft&&!spielerNah(L,150,1)&&!OW.sieg){if(g.sieg&&!g.ziel){/* abgehängt: zurück auf ihren Platz, der Ort bleibt lösbar */g.wach=false;g.L_=undefined;for(const u of L){u.p.x=u.platz.x;u.p.z=u.platz.z;u.p.y=surfH(u.p.x,u.p.z);u.vx=u.vz=u.sp=0;u.hp=u.max;u.schlaf=1;u.wach=0;if(u.bot)u.bot.o=null}}else{for(const u of L)weg(u);g.U.length=0;g.sieg=null}}}}
 
@@ -152,7 +152,7 @@ function botFeld(u,dt){const b=u.bot||(u.bot={d:0}),A=AMMO[u.K.ammo[0]],weit=A.f
 /* ---------- Einhängen in die Schlacht-Dateien ---------- */
 const owAn=()=>OW.feld||!!OW.gruft,marsch=u=>u.zug&&!OW.kampf&&!OW.sieg&&BEF.art!=='halten';
 {const a=verhalten;verhalten=function(u,dt){CT=u.ct;if(u.npc)return npcVerh(u,dt);if(u.schlaf)return lebtHier(u,dt);if(owAn()&&marsch(u))return zugVerh(u,dt);if(u.zug&&u.fA)aufS(u,false);return a(u,dt)}}
-{const a=lebtHier;lebtHier=function(u,dt){if(u.npc)return npcVerh(u,dt);if(u.zug)return zugVerh(u,dt);if(u.schlaf&&u.platz){const dx=u.platz.x-u.p.x,dz=u.platz.z-u.p.z,d=Math.hypot(dx,dz);if(d>1.4){gehe(u,dx,dz,u.g&&u.g.ziel?3:1.8,dt);laufe(u,dt);dreh(u,Math.atan2(u.vx,u.vz),dt,6);haltung(u,dt,false);return}}return a(u,dt)}}
+{const a=lebtHier;lebtHier=function(u,dt){if(u.npc)return npcVerh(u,dt);if(u.zug)return zugVerh(u,dt);if(u.schlaf&&u.platz){const dx=u.platz.x-u.p.x,dz=u.platz.z-u.p.z,d=Math.hypot(dx,dz);if(d>1.4){gehe(u,dx,dz,u.heim?Math.min(6,u.A.spd):u.g&&u.g.ziel?3:1.8,dt);laufe(u,dt);dreh(u,Math.atan2(u.vx,u.vz),dt,6);haltung(u,dt,false);return}}return a(u,dt)}}
 {const a=botW;botW=function(u,dt){if(u.schlaf&&u.alive){u.sp=0;if(u.fly&&u.D.fly){u.fly=false;u.onG=true}u.move(dt,0,0,0);return}if(u.zug&&u.alive&&(phase==='heim'||owAn()&&marsch(u)))return zugWesen(u,dt);const b=u.bot;if(owAn()&&b&&b.o&&!OW.sieg&&(b.o.schlaf||b.o.p.distanceTo(u.p)>(u.team===S.team?70:120)))b.o=null;
    if(owAn()&&!OW.sieg&&u.alive&&!(b&&b.o)&&b&&(b.d||0)<=dt){let t=null,bs=90;for(const o of units){if(o.team===u.team||!o.alive||o.weg||o.schlaf||o.tarn>0)continue;const d=o.p.distanceTo(u.p);if(d<bs){bs=d;t=o}}if(t){b.o=t;b.d=R(.8,1.4)}}
    a(u,dt)}}

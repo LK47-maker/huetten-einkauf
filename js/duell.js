@@ -20,7 +20,7 @@ function wegwerfen(o,x,y,z,dm){if(o.art==='mann'){const b=lift(o);b.held=null;b.
   const b=lift(o);b.held=null;b.on=false;o.leap=null;if(o.onG){o.onG=false;o.p.y+=.1}o.vy=y;const flog=o.fly;let vx=x,vz=z;ef({upd(dt){if(!o.alive||o.weg||b.held||o.frz>0||o.asche>0)return false;const f=Math.exp(-dt*(flog?1.5:.7));vx*=f;vz*=f;o.vx=vx;o.vz=vz;o.stun=Math.max(o.stun||0,.2);if(o.D.hov)o.vy-=6*dt;if(Math.random()<.5)puff(o.p.x,o.p.y+.8,o.p.z,'dust',.7);const unten=!flog&&o.onG&&this.t>.15;if(!unten&&this.t<(flog?.7:1.6))return true;
     if(unten){staub_(o.p,10);SND.boom(o.p.x,o.p.z,.35);if(dm)hurt(o,dm);o.stun=Math.max(o.stun,.6);if(o===P1){shake+=.25;rumble(.8,.7,200)}}else if(dm)hurt(o,dm*.6);return false}})}
 /* Dich wirft ein Treffer nur alle paar Sekunden um, dazwischen schubst er dich bloß. Sonst kämst du gegen flinke Helden nie auf die Beine */
-const fest_=(o,x,z)=>{if(o!==P1||!(CT.by&&CT.by!==P1&&CT.by.art==='wesen'))return false;if(!(o.umW>time)){o.umW=time+2.6;return false}if(koerperVon(o)&&koerperVon(o).held)return true;if(!o.b||o.art==='wesen'){o.vx+=x*.3;o.vz+=z*.3}return true};
+const fest_=(o,x,z)=>{if(o!==P1||!(CT.by&&CT.by!==P1&&CT.by.art==='wesen'))return false;if(!(o.umW>time)){o.umW=time+jagdWurf();return false}if(koerperVon(o)&&koerperVon(o).held)return true;if(!o.b||o.art==='wesen'){o.vx+=x*.3;o.vz+=z*.3}return true};
 {const alt=tossV;tossV=function(o,x,y,z,s){return fest_(o,x,z)?koerperVon(o)||{v:new V3(),w:new V3(),c:new V3()}:alt(o,x,y,z,s)}}
 {const alt=stoss;stoss=function(o,x,y,z,s){if(!fest_(o,x,z))alt(o,x,y,z,s)}}
 /* Wen Distels Wurzeln packen können: Helden in normaler Größe, alle paar Sekunden einmal */
@@ -57,14 +57,14 @@ function botLos(u){const h=u.bot&&u.bot.h;if(!h)return;u.bot.h=null;u.hold=false
     if(D.fly){const h=u.p.y-groundH(u.p.x,u.p.z),z=D.nah?Math.max(2.5,o.p.y-groundH(u.p.x,u.p.z)):9;up=h<z-1.5?.8:h>z+3?-.25:0}else if(o.p.y>u.p.y+3&&d<9&&u.onG&&Math.random()<dt*.6)up=1;
     b.cd-=dt;for(let i=0;i<4;i++)b.s[i]-=dt;
     if(b.h){const h=b.h;h.t-=dt;u.hold=true;const T={p:h.ziel||c.clone(),o:h.ziel?null:o};mit(u.ct,()=>HOLD[h.id].upd(u.ctx,T,dt,h.st));if(h.id==='steinblick'&&o.frz>0&&o.stn){h.t=Math.min(h.t,.1);b.cd=Math.min(b.cd,.35)}if(h.t<=0)botLos(u)}
-    else if(b.cd<=0&&!(u.stun>.3)&&!(u.asche>0)&&!u.leap&&!u.skr&&Math.abs(wrap(Math.atan2(dx,dz)-u.yawT))<.35){const L=u.sl||D.slots,j=k=>{const i=L.indexOf(k);return i>=0&&b.s[i]<=0&&!!(!SP[k].rng||d<SP[k].rng*.95)};
+    else if(b.cd<=0&&jagdDarf(u)&&!(u.stun>.3)&&!(u.asche>0)&&!u.leap&&!u.skr&&Math.abs(wrap(Math.atan2(dx,dz)-u.yawT))<.35){const L=u.sl||D.slots,j=k=>{const i=L.indexOf(k);return i>=0&&b.s[i]<=0&&!!(!SP[k].rng||d<SP[k].rng*.95)};
       let k=0;if(WAHL_[u.kind])k=WAHL_[u.kind](u,o,d,j);else{if(u.hp<u.max*.5&&j('heil'))k='heil';else k=pick(L.filter(q=>j(q)&&!['heil','ruf','rufd','luft','turbo'].includes(q)&&!(q==='blink'&&d<12)&&!(q==='asche'&&u.hp>u.max*.35)&&(SP[q].rng||d<(SP[q].weit||13)||['schild','spiegel','saat','spinne','schlange','adler'].includes(q))))||0}
-      if(k){const i=L.indexOf(k),flott=[1.45,1,.7][S.lvl];b.s[i]=SP[k].cd*1.35+(SP[k].hold?1.6:.5);b.cd=R(.8,1.7)*flott;u.sch=k;
+      if(k){const i=L.indexOf(k),flott=[1.45,1,.7][S.lvl];b.s[i]=SP[k].cd*1.35+(SP[k].hold?1.6:.5);b.cd=R(.8,1.7)*flott;jagdTat(u);u.sch=k;
         if(SP[k].hold){const h=b.h={id:k,t:HALT_[k]||1.7,st:{},o},T={p:c.clone(),o,b:false};
           if(k==='tele'){/* mal packt er dich selbst, mal reißt er einen Brocken aus dem Boden und wirft ihn */h.pack=!(b.fels=!b.fels)||false;if(!(d<34)||o.D.big||o.schutz>0||o.art==='mann'&&o!==P1)h.pack=false;if(!h.pack){const a=u.yawT+R(-.4,.4),q=Math.min(8,d*.5);T.o=null;T.p=onG(u.p.x+Math.sin(a)*q,u.p.z+Math.cos(a)*q)}}
           mit(u.ct,()=>HOLD[k].on(u.ctx,T,h.st))}
         else{if(k==='blink'||k==='torsprung'){const a=R(0,TAU);c.set(o.p.x+Math.sin(a)*11,0,o.p.z+Math.cos(a)*11);c.y=groundH(c.x,c.z)}u.cast(.5);const T={p:k==='baum'||!SP[k].rng?c.clone():vorhalt(u,o,c,d),o,b:false};later(.13,()=>{if(u.alive&&!(u.frz>0))mit(u.ct,()=>CAST[k](u.ctx,T))})}}}}
-  u.move(dt,f,s,up,u.sgross||u.baum?1:.85)}}
+  const lz=u.sgross||u.baum?1:.85;u.move(dt,f,s,up,lz*jagdTempo(u,o,D.spd*lz,dt))}}
 /* ein wenig vorhalten, je schwerer desto genauer */
 function vorhalt(u,o,c,d){const t=Math.min(1,d/45)*[.2,.6,1][S.lvl];return new V3(c.x+(o.vx||0)*t,c.y,c.z+(o.vz||0)*t)}
 
